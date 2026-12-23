@@ -12,7 +12,8 @@ services:
       - db_data:/var/lib/postgresql/data
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports:
-      - '5432:5432'
+      # Solo accesible desde el propio servidor, nunca desde internet.
+      - '127.0.0.1:${DB_PORT_HOST:-5432}:5432'
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-moqugua}']
       interval: 5s
@@ -42,12 +43,13 @@ services:
       DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-false}
       JWT_SECRET: ${JWT_SECRET}
       OPENWEATHERMAP_API_KEY: ${OPENWEATHERMAP_API_KEY}
-      CORS_ORIGIN: ${CORS_ORIGIN:-https://moquegua.info}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://${DOMINIO:-moquegua.info},https://www.${DOMINIO:-moquegua.info}}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.moqugua-api.rule=Host(`api.moquegua.info`)
-      - traefik.http.routers.moqugua-api.entrypoints=websecure
-      - traefik.http.routers.moqugua-api.tls.certresolver=letsencrypt
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
+      - traefik.http.routers.moqugua-api.rule=Host(`api.${DOMINIO:-moquegua.info}`)
+      - traefik.http.routers.moqugua-api.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.moqugua-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
       - traefik.http.services.moqugua-api.loadbalancer.server.port=3000
     networks:
       - traefik_default
@@ -57,16 +59,20 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        # Next.js incrusta esta URL en el navegador al compilar.
+        NEXT_PUBLIC_API_URL: https://api.${DOMINIO:-moquegua.info}/api
     restart: unless-stopped
     depends_on:
       - api
     environment:
-      NEXT_PUBLIC_API_URL: https://api.moquegua.info/api
+      API_URL_INTERNAL: http://api:3000/api
     labels:
       - traefik.enable=true
-      - traefik.http.routers.moqugua-web.rule=Host(`moquegua.info`,`www.moquegua.info`)
-      - traefik.http.routers.moqugua-web.entrypoints=websecure
-      - traefik.http.routers.moqugua-web.tls.certresolver=letsencrypt
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
+      - traefik.http.routers.moqugua-web.rule=Host(`${DOMINIO:-moquegua.info}`) || Host(`www.${DOMINIO:-moquegua.info}`)
+      - traefik.http.routers.moqugua-web.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.moqugua-web.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
       - traefik.http.services.moqugua-web.loadbalancer.server.port=3000
     networks:
       - traefik_default
@@ -78,6 +84,7 @@ volumes:
 
 networks:
   # Red externa ya creada por tu stack de Traefik en el VPS Hostinger.
-  # Si el nombre real de tu red de Traefik es otro, ajusta aquí.
+  # Si el nombre real de tu red de Traefik es otro, define TRAEFIK_NETWORK en .env.
   traefik_default:
+    name: ${TRAEFIK_NETWORK:-traefik_default}
     external: true

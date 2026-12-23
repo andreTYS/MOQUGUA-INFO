@@ -61,7 +61,8 @@ async function bootstrap() {
   // contra una fuente oficial. Reemplazar con los números reales
   // (Serenazgo/PNP/Bomberos/Hospitales de cada municipalidad) antes de
   // publicar — un número de emergencia incorrecto puede costar vidas.
-  if ((await emergencias.count()) === 0) {
+  // Por eso solo se cargan si se pide con SEED_EMERGENCIAS_EJEMPLO=true.
+  if (process.env.SEED_EMERGENCIAS_EJEMPLO === 'true' && (await emergencias.count()) === 0) {
     await emergencias.save(
       emergencias.create([
         { nombre: 'Serenazgo Moquegua', categoria: 'serenazgo', telefono: '053-461113', provinciaSlug: 'mariscal-nieto' },
@@ -75,7 +76,7 @@ async function bootstrap() {
   }
 
   // eslint-disable-next-line no-console
-  console.log('Seed de hub cultural y emergencias completado.');
+  console.log('Seed del hub cultural completado.');
   await app.close();
 }
 

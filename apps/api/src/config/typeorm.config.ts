@@ -1,4 +1,5 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { Inicial1798059234179 } from '../migrations/1798059234179-Inicial.js';
 
 export function typeOrmConfig(): TypeOrmModuleOptions {
   return {
@@ -9,10 +10,13 @@ export function typeOrmConfig(): TypeOrmModuleOptions {
     password: process.env.DB_PASSWORD ?? 'moqugua',
     database: process.env.DB_NAME ?? 'moqugua_info',
     autoLoadEntities: true,
-    // En producción, las migraciones (ver src/migrations) son la única
+    // En producción, las migraciones (ver src/migrations; las nuevas se registran abajo) son la única
     // forma de cambiar el esquema. synchronize solo se activa en local
     // cuando no hay migraciones corridas todavía, vía esta variable.
     synchronize: process.env.DB_SYNCHRONIZE === 'true',
+    // Sin synchronize, las migraciones pendientes se aplican al arrancar.
+    migrations: [Inicial1798059234179],
+    migrationsRun: process.env.DB_SYNCHRONIZE !== 'true',
     logging: process.env.DB_LOGGING === 'true',
   };
 }

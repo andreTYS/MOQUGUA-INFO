@@ -56,11 +56,12 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 
 1. **Confirmar el conteo de distritos** (20 según el resumen del PRD vs. 21 en la tabla — ver nota en `packages/shared/src/territorial.ts`) contra fuente oficial (INEI/RENAMU).
 2. **Reemplazar los teléfonos de emergencia placeholder** en `src/seed.ts` por los reales.
-3. **Migraciones de TypeORM formales**: hoy el dev local usa `DB_SYNCHRONIZE=true` (ver `.env.example`); antes de producción, generar migraciones reales y poner `synchronize: false` siempre.
+3. **Migraciones de TypeORM**: la inicial ya existe en `apps/api/src/migrations` y se aplica al arrancar cuando `DB_SYNCHRONIZE` no es `true`. Toda entidad nueva o cambiada necesita su migración (ver README).
 4. **Mover el caché de clima a Redis** (ya está el contenedor levantado en `docker-compose.yml`, solo falta cablear `ioredis`/`cache-manager`).
 5. **Autenticación de proveedores**: hoy el registro (`POST /proveedores`) no requiere login; falta decidir si el proveedor se registra con cuenta desde el inicio o se vincula después (afecta `PATCH /proveedores/:id`, que sí exige ser el dueño).
 6. **Subida de imágenes** (galería de fichas) — el PRD pide S3/Cloudflare R2 + CDN; no implementado aún, los campos (`galeriaUrls`) ya existen como array de URLs.
-7. **Ajustar el nombre de la red externa de Traefik** en `docker-compose.yml` (`traefik_default`) al nombre real que usa su stack en el VPS Hostinger.
+7. **Definir en `.env` del VPS los nombres reales de Traefik** (`TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERTRESOLVER`).
+9. **Falta la página `/articulos`** (la home enlaza ahí y da 404) y la **interfaz del panel admin** (hoy se modera por API/Swagger).
 8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
 
 ## Comandos útiles

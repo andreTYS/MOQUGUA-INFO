@@ -41,7 +41,16 @@ La taxonomía territorial (provincias/distritos) y de categorías se siembra aut
 
 ## Despliegue
 
-`docker-compose.yml` en la raíz está pensado para correr junto a tu stack de Traefik existente en el VPS Hostinger (red externa `traefik_default`). Ajusta los hosts (`moquegua.info`, `api.moquegua.info`) y el nombre real de tu red de Traefik según tu configuración actual.
+`docker-compose.yml` corre junto a tu Traefik existente en el VPS. Las variables están en `.env.example`.
+
+```bash
+cp .env.example .env   # completar DB_PASSWORD, JWT_SECRET y los nombres de Traefik
+docker compose up -d --build
+docker compose exec api node dist/seed.js
+docker compose exec -e ADMIN_CORREO=... -e ADMIN_PASSWORD=... api node dist/crear-admin.js
+```
+
+Las migraciones se aplican solas al arrancar la API. Para generar una nueva tras cambiar entidades (con la base local levantada): `npm run build --workspace=apps/api`, y en `apps/api`, `npx typeorm migration:generate src/migrations/Nombre -d dist/data-source.js --esm`; luego registrarla en `src/config/typeorm.config.ts`.
 
 ## Estado del desarrollo (Fase 1 del roadmap del PRD)
 

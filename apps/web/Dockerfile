@@ -12,10 +12,12 @@ ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 RUN npm run build --workspace=apps/web
 
 FROM node:22-alpine AS runtime
-WORKDIR /repo/apps/web
+WORKDIR /repo
 ENV NODE_ENV=production
-COPY --from=build /repo/apps/web/public ./public
+ENV HOSTNAME=0.0.0.0
+# En un monorepo, la salida standalone de Next conserva la ruta apps/web.
 COPY --from=build /repo/apps/web/.next/standalone ./
-COPY --from=build /repo/apps/web/.next/static ./.next/static
+COPY --from=build /repo/apps/web/public ./apps/web/public
+COPY --from=build /repo/apps/web/.next/static ./apps/web/.next/static
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "apps/web/server.js"]

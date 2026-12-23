@@ -13,8 +13,10 @@ export class HubCulturalService {
   ) {}
 
   buscarArticulos(filtros: { tipo?: TipoArticulo; provinciaSlug?: string; distritoSlug?: string }) {
+    // TypeORM rechaza valores undefined en where: se envían solo los filtros presentes.
+    const presentes = Object.fromEntries(Object.entries(filtros).filter(([, valor]) => valor));
     return this.articulos.find({
-      where: { publicado: true, ...filtros },
+      where: { publicado: true, ...presentes },
       order: { creadoEn: 'DESC' },
     });
   }
