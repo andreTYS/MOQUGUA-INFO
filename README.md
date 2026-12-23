@@ -56,6 +56,21 @@ En sitios de prueba, `docker compose exec moqugua-api node dist/seed-demo.js` cr
 
 Las migraciones se aplican solas al arrancar la API. Para generar una nueva tras cambiar entidades (con la base local levantada): `npm run build --workspace=apps/api`, y en `apps/api`, `npx typeorm migration:generate src/migrations/Nombre -d dist/data-source.js --esm`; luego registrarla en `src/config/typeorm.config.ts`.
 
+### Copias de seguridad
+
+El servicio `moqugua-backup` guarda una copia diaria en `./backups` y borra las de más de 14 días.
+
+```bash
+docker compose exec moqugua-backup sh /respaldo.sh ahora   # copia inmediata
+sh infra/backup/restaurar.sh moqugua-AAAAMMDD-HHMMSS.dump   # restaurar (pide confirmación)
+```
+
+Las copias quedan en el mismo servidor: descarga alguna a otro equipo de vez en cuando.
+
+### Despliegue por GitHub Actions (desactivado)
+
+`.github/workflows/deploy.yml` solo se ejecuta a mano desde la pestaña Actions. No usarlo mientras exista el despliegue manual: ambos usan los mismos nombres de rutas en Traefik.
+
 ## Estado del desarrollo (Fase 1 del roadmap del PRD)
 
 - [x] Monorepo (web/api/shared/infra)

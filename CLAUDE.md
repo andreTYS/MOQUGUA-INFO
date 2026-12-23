@@ -63,6 +63,8 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 7. **Definir en `.env` del VPS los nombres reales de Traefik** (`TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERTRESOLVER`).
 9. **Panel admin** en `/admin` (moderación, artículos, emergencias). Falta: auditoría de acciones, 2FA, solicitudes ARCO y gestión de usuarios.
 8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
+10. **Despliegue**: el que está en uso es manual en el VPS (`git pull && docker compose up -d --build`, sitio de prueba `info.moqueguasoft.com`). `.github/workflows/deploy.yml` + `docker-compose.prod.yml` (GHCR + Docker Manager de Hostinger) quedaron en modo **solo manual** (`workflow_dispatch`): antes de usarlos hay que ponerlos al día (nombres de servicios, rutas `/api`, `API_URL_INTERNAL`, copias de seguridad) porque chocan con el despliegue manual.
+11. **Copias de seguridad**: servicio `moqugua-backup` (diaria, en `./backups`, 14 días); restaurar con `infra/backup/restaurar.sh`. Falta guardar una copia fuera del VPS.
 
 **Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: cuentas de usuario y proveedor, fotos, pagos, ruleta/puntos/cupones, asistente IA, bilingüe, cotizaciones, notificaciones.
 

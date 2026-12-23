@@ -1,0 +1,95 @@
+name: Deploy moquegua.info
+
+# Build de las imágenes de apps/api y apps/web, push a GHCR usando el
+# GITHUB_TOKEN automático de Actions (sin credenciales manuales) y despliegue
+# en el VPS Hostinger vía Docker Manager.
+#
+# Setup único que falta (lo hace André en GitHub, una sola vez):
+#   Settings → Secrets and variables → Actions → New repository secret
+#     HOSTINGER_API_KEY     -> API key personal de Hostinger (hPanel → API)
+#     APP_JWT_SECRET        -> secreto largo y aleatorio para firmar JWT
+#     APP_DB_PASSWORD       -> password para el usuario de Postgres
+#     APP_OPENWEATHERMAP_KEY -> api key de OpenWeatherMap (opcional, clima)
+#
+# Se dispara a mano desde la pestaña "Actions" del repo.
+
+# Solo manual: un push a main no debe tocar el VPS mientras se despliega a mano.
+on:
+  workflow_dispatch: {}
+
+env:
+  REGISTRY: ghcr.io
+  API_IMAGE: ghcr.io/${{ github.repository_owner }}/moqugua-info-api
+  WEB_IMAGE: ghcr.io/${{ github.repository_owner }}/moqugua-info-web
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      api_image: ${{ steps.vars.outputs.api_image }}
+      web_image: ${{ steps.vars.outputs.web_image }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lowercase image names
+        id: vars
+        run: |
+          echo "api_image=$(echo "${{ env.API_IMAGE }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+          echo "web_image=$(echo "${{ env.WEB_IMAGE }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build & push api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: ${{ steps.vars.outputs.api_image }}:latest,${{ steps.vars.outputs.api_image }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build & push web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://api.moquegua.info/api
+          tags: ${{ steps.vars.outputs.web_image }}:latest,${{ steps.vars.outputs.web_image }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Hostinger VPS
+        uses: hostinger/deploy-on-vps@v2
+        with:
+          api-key: ${{ secrets.HOSTINGER_API_KEY }}
+          virtual-machine: '1342362'
+          project-name: moqugua-info
+          docker-compose-path: docker-compose.prod.yml
+          environment-variables: |
+            DB_USER=moqugua
+            DB_PASSWORD=${{ secrets.APP_DB_PASSWORD }}
+            DB_NAME=moqugua_info
+            DB_SYNCHRONIZE=false
+            JWT_SECRET=${{ secrets.APP_JWT_SECRET }}
+            OPENWEATHERMAP_API_KEY=${{ secrets.APP_OPENWEATHERMAP_KEY }}
+            CORS_ORIGIN=https://moquegua.info

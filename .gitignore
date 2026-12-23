@@ -23,3 +23,6 @@ npm-debug.log*
 
 # Docker volumes locales (si se usa bind-mount en vez de volumen nombrado)
 infra/postgres/data/
+
+# Copias de seguridad de la base de datos
+backups/

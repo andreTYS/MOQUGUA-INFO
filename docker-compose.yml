@@ -22,6 +22,24 @@ services:
       timeout: 5s
       retries: 10
 
+  # Copia diaria de la base de datos en ./backups (se conservan 14 días).
+  moqugua-backup:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    depends_on:
+      moqugua-db:
+        condition: service_healthy
+    environment:
+      TZ: America/Lima
+      PGHOST: moqugua-db
+      PGUSER: ${DB_USER:-moqugua}
+      PGPASSWORD: ${DB_PASSWORD:-moqugua}
+      PGDATABASE: ${DB_NAME:-moqugua_info}
+    volumes:
+      - ./backups:/backups
+      - ./infra/backup/respaldo.sh:/respaldo.sh:ro
+    entrypoint: ['sh', '/respaldo.sh']
+
   moqugua-redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -48,7 +66,7 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-https://${DOMINIO:-moquegua.info}}
     labels:
       - traefik.enable=true
-      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik-network}
       - traefik.http.routers.moqugua-api.rule=Host(`${DOMINIO:-moquegua.info}`) && PathPrefix(`/api`)
       - traefik.http.routers.moqugua-api.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
       - traefik.http.routers.moqugua-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
@@ -72,7 +90,7 @@ services:
       SITE_URL: https://${DOMINIO:-moquegua.info}
     labels:
       - traefik.enable=true
-      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik-network}
       - traefik.http.routers.moqugua-web.rule=Host(`${DOMINIO:-moquegua.info}`)
       - traefik.http.routers.moqugua-web.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
       - traefik.http.routers.moqugua-web.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
@@ -89,5 +107,5 @@ networks:
   # Red externa ya creada por tu stack de Traefik en el VPS Hostinger.
   # Si el nombre real de tu red de Traefik es otro, define TRAEFIK_NETWORK en .env.
   traefik_default:
-    name: ${TRAEFIK_NETWORK:-traefik_default}
+    name: ${TRAEFIK_NETWORK:-traefik-network}
     external: true
