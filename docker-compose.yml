@@ -45,11 +45,11 @@ services:
       DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-false}
       JWT_SECRET: ${JWT_SECRET}
       OPENWEATHERMAP_API_KEY: ${OPENWEATHERMAP_API_KEY}
-      CORS_ORIGIN: ${CORS_ORIGIN:-https://${DOMINIO:-moquegua.info},https://www.${DOMINIO:-moquegua.info}}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://${DOMINIO:-moquegua.info}}
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
-      - traefik.http.routers.moqugua-api.rule=Host(`api.${DOMINIO:-moquegua.info}`)
+      - traefik.http.routers.moqugua-api.rule=Host(`${DOMINIO:-moquegua.info}`) && PathPrefix(`/api`)
       - traefik.http.routers.moqugua-api.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
       - traefik.http.routers.moqugua-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
       - traefik.http.services.moqugua-api.loadbalancer.server.port=3000
@@ -63,7 +63,7 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         # Next.js incrusta esta URL en el navegador al compilar.
-        NEXT_PUBLIC_API_URL: https://api.${DOMINIO:-moquegua.info}/api
+        NEXT_PUBLIC_API_URL: https://${DOMINIO:-moquegua.info}/api
     restart: unless-stopped
     depends_on:
       - moqugua-api
@@ -72,7 +72,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
-      - traefik.http.routers.moqugua-web.rule=Host(`${DOMINIO:-moquegua.info}`) || Host(`www.${DOMINIO:-moquegua.info}`)
+      - traefik.http.routers.moqugua-web.rule=Host(`${DOMINIO:-moquegua.info}`)
       - traefik.http.routers.moqugua-web.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
       - traefik.http.routers.moqugua-web.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
       - traefik.http.services.moqugua-web.loadbalancer.server.port=3000
