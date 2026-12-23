@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Encabezado } from '@/components/Encabezado';
 import { BarraMovil } from '@/components/BarraMovil';
+import { RegistrarSW } from '@/components/RegistrarSW';
 import { Pie } from '@/components/Pie';
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="flex-1">{children}</div>
         <Pie />
         <BarraMovil />
+        <RegistrarSW />
       </body>
     </html>
   );

@@ -4,7 +4,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { AdminService } from './admin.service.js';
-import { ActualizarProveedorDto, ArticuloDto, ContactoDto } from './admin.dto.js';
+import { ActualizarProveedorDto, ArticuloDto, ContactoDto, ModerarResenaDto } from './admin.dto.js';
 
 // Panel Administrativo (PRD secc. 4.8). Cada ruta declara quién puede usarla.
 @ApiTags('admin')
@@ -31,6 +31,18 @@ export class AdminController {
   @Roles('super_admin', 'operador')
   actualizarProveedor(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarProveedorDto) {
     return this.admin.actualizarProveedor(id, dto);
+  }
+
+  @Get('resenas')
+  @Roles('super_admin', 'operador')
+  resenas() {
+    return this.admin.listarResenas();
+  }
+
+  @Patch('resenas/:id')
+  @Roles('super_admin', 'operador')
+  moderarResena(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ModerarResenaDto) {
+    return this.admin.moderarResena(id, dto.estado);
   }
 
   @Get('articulos')

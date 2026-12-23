@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class ActualizarProveedorDto {
   @IsOptional()
@@ -31,6 +31,10 @@ export class ArticuloDto {
   @IsString()
   distritoSlug?: string;
 
+  @IsOptional()
+  @IsDateString()
+  fechaEvento?: string;
+
   @IsBoolean()
   publicado!: boolean;
 }
@@ -48,4 +52,9 @@ export class ContactoDto {
 
   @IsString()
   provinciaSlug!: string;
+}
+
+export class ModerarResenaDto {
+  @IsIn(['aprobado', 'rechazado'])
+  estado!: 'aprobado' | 'rechazado';
 }

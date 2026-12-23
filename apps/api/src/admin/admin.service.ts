@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { ProveedorEntity } from '../proveedores/proveedor.entity.js';
 import { ArticuloEntity } from '../hub-cultural/articulo.entity.js';
 import { ContactoEmergenciaEntity } from '../hub-cultural/contacto-emergencia.entity.js';
+import { ResenaEntity } from '../proveedores/resena.entity.js';
 import type { ActualizarProveedorDto, ArticuloDto, ContactoDto } from './admin.dto.js';
 
 const slugify = (s: string) =>
@@ -15,6 +16,7 @@ export class AdminService {
     @InjectRepository(ProveedorEntity) private readonly proveedores: Repository<ProveedorEntity>,
     @InjectRepository(ArticuloEntity) private readonly articulos: Repository<ArticuloEntity>,
     @InjectRepository(ContactoEmergenciaEntity) private readonly contactos: Repository<ContactoEmergenciaEntity>,
+    @InjectRepository(ResenaEntity) private readonly resenas: Repository<ResenaEntity>,
   ) {}
 
   async resumen() {
@@ -69,17 +71,32 @@ export class AdminService {
     const base = slugify(dto.titulo) || 'articulo';
     let slug = base;
     for (let n = 2; await this.articulos.exists({ where: { slug } }); n++) slug = `${base}-${n}`;
-    return this.articulos.save(this.articulos.create({ ...dto, slug }));
+    return this.articulos.save(this.articulos.create({ ...dto, slug, fechaEvento: dto.fechaEvento ? new Date(dto.fechaEvento) : undefined }));
   }
 
   // El slug no cambia al editar, para no romper enlaces ya compartidos.
   async actualizarArticulo(id: string, dto: ArticuloDto) {
     const articulo = await this.articulo(id);
     Object.assign(articulo, dto, {
+      fechaEvento: dto.fechaEvento ?? null,
       provinciaSlug: dto.provinciaSlug ?? null,
       distritoSlug: dto.distritoSlug ?? null,
     });
     return this.articulos.save(articulo);
+  }
+
+  async listarResenas() {
+    const lista = await this.resenas.find({ where: { estado: 'pendiente' }, order: { creadoEn: 'ASC' }, take: 200 });
+    return Promise.all(
+      lista.map(async (r) => ({
+        ...r,
+        negocio: (await this.proveedores.findOne({ where: { id: r.proveedorId } }))?.razonSocialONombre ?? '—',
+      })),
+    );
+  }
+
+  async moderarResena(id: string, estado: 'aprobado' | 'rechazado') {
+    await this.resenas.update(id, { estado });
   }
 
   listarContactos() {

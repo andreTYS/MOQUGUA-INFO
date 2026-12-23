@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
 import { BadgeCheck, Navigation, Phone } from 'lucide-react';
+import { Resenas, type Resena } from '@/components/Resenas';
 import { Icono } from '@/components/Icono';
 import { METODOS_PAGO, categoria, distrito, pedir, provincia, subcategoria, type Ficha } from '@/lib/datos';
 
@@ -9,6 +10,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
   const { id } = await params;
   const p = await pedir<Ficha | null>(`/proveedores/${encodeURIComponent(id)}`, null);
   if (!p) notFound();
+  const resenas = await pedir<Resena[]>(`/proveedores/${encodeURIComponent(id)}/resenas`, []);
 
   const lugar = [p.direccionReferencial, distrito(p.distritoSlug)?.nombre, provincia(p.provinciaSlug)?.nombre].filter(Boolean).join(', ');
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.razonSocialONombre}, ${lugar}, Moquegua, Perú`)}`;
@@ -53,6 +55,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
           <p className="pt-2 text-xs text-neutral-500">El acuerdo y el pago se hacen directamente con el proveedor.</p>
         </aside>
       </div>
+      <Resenas proveedorId={p.id} lista={resenas} />
     </main>
   );
 }

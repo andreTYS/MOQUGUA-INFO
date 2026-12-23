@@ -6,7 +6,7 @@ import { guardarArticulo } from '../../../acciones';
 export default async function EditarArticuloPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const nuevo = id === 'nuevo';
-  const a = nuevo ? null : await apiAdmin<Articulo & { publicado: boolean }>(`/admin/articulos/${encodeURIComponent(id)}`);
+  const a = nuevo ? null : await apiAdmin<Articulo & { publicado: boolean; fechaEvento?: string | null }>(`/admin/articulos/${encodeURIComponent(id)}`);
   const zona = [a?.provinciaSlug, a?.distritoSlug].filter(Boolean).join('/');
 
   return (
@@ -29,6 +29,9 @@ export default async function EditarArticuloPage({ params }: { params: Promise<{
             ))}
           </select>
         </div>
+        <label className="block text-sm">Fecha y hora (solo para eventos de la Agenda)
+          <input type="datetime-local" name="fechaEvento" defaultValue={a?.fechaEvento ? new Date(Date.parse(a.fechaEvento) - 5 * 3600_000).toISOString().slice(0, 16) : ''} className="campo mt-1" />
+        </label>
         <textarea name="contenido" required minLength={10} rows={14} defaultValue={a?.contenido} placeholder="Contenido" aria-label="Contenido" className="campo" />
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="publicado" defaultChecked={a?.publicado ?? true} /> Publicado (visible en el sitio)</label>
         <button className="boton">Guardar</button>

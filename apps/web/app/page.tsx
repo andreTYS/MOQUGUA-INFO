@@ -8,7 +8,7 @@ import { BuscadorDirectorio } from '@/components/BuscadorDirectorio';
 import { Paisaje } from '@/components/Paisaje';
 import { TarjetaProveedor } from '@/components/TarjetaProveedor';
 import { Icono } from '@/components/Icono';
-import { ArrowRight, Grape, Landmark, Mountain, Waves } from 'lucide-react';
+import { CalendarDays, Gamepad2, Map as MapaIcono, ArrowRight, Grape, Landmark, Mountain, Waves } from 'lucide-react';
 import { COOKIE_MODO } from '@/lib/modo';
 import { PAGINA_VACIA, TIPOS_ARTICULO, pedir, subcategoria, type Articulo, type Pagina } from '@/lib/datos';
 
@@ -99,6 +99,14 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <nav aria-label="Explora" className="contenedor grid grid-cols-3 gap-2.5 md:gap-4">
+        {([['/mapa', 'Mapa', MapaIcono], ['/agenda', 'Agenda', CalendarDays], ['/trivia', 'Trivia', Gamepad2]] as const).map(([href, texto, Dibujo]) => (
+          <Link key={href} href={href} className="tarjeta-enlace flex flex-col items-center gap-2 p-4 text-sm font-semibold md:flex-row md:justify-center">
+            <Dibujo className="h-6 w-6 text-vino-700" strokeWidth={1.75} aria-hidden="true" /> {texto}
+          </Link>
+        ))}
+      </nav>
 
       {turista ? <>{rutas}{categorias}</> : categorias}
 

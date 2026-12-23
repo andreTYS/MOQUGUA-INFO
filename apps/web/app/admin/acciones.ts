@@ -56,6 +56,8 @@ export async function guardarArticulo(f: FormData) {
       contenido: texto(f, 'contenido'),
       provinciaSlug: provinciaSlug || undefined,
       distritoSlug: distritoSlug || undefined,
+      // La hora del formulario es la de Perú (UTC-5).
+      fechaEvento: texto(f, 'fechaEvento') ? `${texto(f, 'fechaEvento')}:00-05:00` : undefined,
       publicado: f.get('publicado') === 'on',
     }),
   });
@@ -78,5 +80,10 @@ export async function crearContacto(f: FormData) {
 
 export async function borrarContacto(f: FormData) {
   await apiAdmin(`/admin/emergencias/${texto(f, 'id')}`, { method: 'DELETE' });
+  revalidatePath('/', 'layout');
+}
+
+export async function moderarResena(f: FormData) {
+  await apiAdmin(`/admin/resenas/${texto(f, 'id')}`, { method: 'PATCH', body: JSON.stringify({ estado: texto(f, 'estado') }) });
   revalidatePath('/', 'layout');
 }

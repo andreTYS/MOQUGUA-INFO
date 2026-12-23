@@ -1,5 +1,6 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { Inicial1798059234179 } from '../migrations/1798059234179-Inicial.js';
+import { Resenas1798147200000 } from '../migrations/1798147200000-Resenas.js';
 
 export function typeOrmConfig(): TypeOrmModuleOptions {
   return {
@@ -15,7 +16,7 @@ export function typeOrmConfig(): TypeOrmModuleOptions {
     // cuando no hay migraciones corridas todavía, vía esta variable.
     synchronize: process.env.DB_SYNCHRONIZE === 'true',
     // Sin synchronize, las migraciones pendientes se aplican al arrancar.
-    migrations: [Inicial1798059234179],
+    migrations: [Inicial1798059234179, Resenas1798147200000],
     migrationsRun: process.env.DB_SYNCHRONIZE !== 'true',
     logging: process.env.DB_LOGGING === 'true',
   };

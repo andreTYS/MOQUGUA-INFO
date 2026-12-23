@@ -49,6 +49,6 @@ export class BuscarProveedoresDto {
   @IsOptional()
   @Type(() => Number)
   @Min(1)
-  @Max(50)
+  @Max(200)
   porPagina?: number = 20;
 }

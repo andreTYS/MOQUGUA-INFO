@@ -64,6 +64,8 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 9. **Panel admin** en `/admin` (moderación, artículos, emergencias). Falta: auditoría de acciones, 2FA, solicitudes ARCO y gestión de usuarios.
 8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
 
+**Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: cuentas de usuario y proveedor, fotos, pagos, ruleta/puntos/cupones, asistente IA, bilingüe, cotizaciones, notificaciones.
+
 ## Comandos útiles
 
 ```bash
