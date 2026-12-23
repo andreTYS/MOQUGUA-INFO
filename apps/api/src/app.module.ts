@@ -1,0 +1,30 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { TerritorialModule } from './territorial/territorial.module.js';
+import { CategoriasModule } from './categorias/categorias.module.js';
+import { ProveedoresModule } from './proveedores/proveedores.module.js';
+import { UsuariosModule } from './usuarios/usuarios.module.js';
+import { ConsentimientosModule } from './consentimientos/consentimientos.module.js';
+import { HubCulturalModule } from './hub-cultural/hub-cultural.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { typeOrmConfig } from './config/typeorm.config.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRootAsync({ useFactory: typeOrmConfig }),
+    TerritorialModule,
+    CategoriasModule,
+    ProveedoresModule,
+    UsuariosModule,
+    ConsentimientosModule,
+    HubCulturalModule,
+    AuthModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}

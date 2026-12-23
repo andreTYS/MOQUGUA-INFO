@@ -1,0 +1,25 @@
+node_modules/
+.env
+.env.*.local
+!.env.example
+
+# Next.js
+.next/
+out/
+
+# NestJS
+apps/api/dist/
+apps/*/dist/
+packages/*/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Docker volumes locales (si se usa bind-mount en vez de volumen nombrado)
+infra/postgres/data/

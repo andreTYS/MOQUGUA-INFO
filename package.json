@@ -1,0 +1,19 @@
+{
+  "name": "moqugua-info",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Plataforma Regional Integral moquegua.info — directorio, turismo y hub cultural de Moquegua, Perú",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run start:dev --workspace=apps/api",
+    "build": "npm run build --workspace=apps/web && npm run build --workspace=apps/api",
+    "db:seed": "npm run seed --workspace=apps/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
