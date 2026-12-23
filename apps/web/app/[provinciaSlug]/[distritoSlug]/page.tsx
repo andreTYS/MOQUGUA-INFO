@@ -51,7 +51,7 @@ export default async function DistritoPage({ params }: Props) {
 
       <a
         href={`/directorio?provinciaSlug=${provinciaSlug}&distritoSlug=${distritoSlug}`}
-        className="mt-4 inline-block rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white hover:bg-neutral-700"
+        className="mt-4 inline-block rounded-lg bg-vino-700 px-5 py-3 text-sm font-medium text-white hover:bg-vino-900"
       >
         Ver directorio de {distrito!.nombre}
       </a>
@@ -62,7 +62,7 @@ export default async function DistritoPage({ params }: Props) {
           <ul className="mt-3 space-y-2">
             {articulos.map((a) => (
               <li key={a.slug}>
-                <a href={`/articulos/${a.slug}`} className="text-emerald-700 hover:underline">
+                <a href={`/articulos/${a.slug}`} className="text-vino-600 hover:underline">
                   {a.titulo}
                 </a>
               </li>

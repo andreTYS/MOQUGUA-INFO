@@ -104,7 +104,7 @@ export function FormularioRegistro() {
       <button
         type="submit"
         disabled={estado === 'enviando'}
-        className="rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-50"
+        className="rounded-lg bg-vino-700 px-5 py-3 text-sm font-medium text-white hover:bg-vino-900 disabled:opacity-50"
       >
         {estado === 'enviando' ? 'Enviando...' : 'Registrar negocio gratis'}
       </button>

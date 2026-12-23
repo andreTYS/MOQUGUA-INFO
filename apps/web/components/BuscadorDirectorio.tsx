@@ -20,11 +20,11 @@ export function BuscadorDirectorio({ placeholder }: { placeholder: string }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-neutral-300 px-4 py-3 text-sm shadow-sm focus:border-emerald-500 focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-4 py-3 text-sm shadow-sm focus:border-vino-600 focus:outline-none"
       />
       <button
         type="submit"
-        className="rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white hover:bg-neutral-700"
+        className="rounded-lg bg-vino-700 px-5 py-3 text-sm font-medium text-white hover:bg-vino-900"
       >
         Buscar
       </button>

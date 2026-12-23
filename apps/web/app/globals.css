@@ -1,26 +1,22 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Paleta inspirada en los valles de Moquegua: vino, terracota, arena y olivo. */
+@theme {
+  --color-vino-50: #fbf3f5;
+  --color-vino-100: #f4dfe4;
+  --color-vino-600: #8a2846;
+  --color-vino-700: #6f1d37;
+  --color-vino-900: #3d0f20;
+  --color-sol-300: #f7c566;
+  --color-sol-500: #e08a2e;
+  --color-arena-50: #fdfaf4;
+  --color-arena-100: #f6eee0;
+  --color-arena-200: #ebdec7;
+  --color-olivo-600: #4d6b36;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-arena-50);
+  color: #2a1a1f;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }

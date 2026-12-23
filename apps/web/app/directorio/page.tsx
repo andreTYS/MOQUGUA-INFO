@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { apiFetch } from '@/lib/api';
-import type { Proveedor } from '@moqugua/shared';
+import { CATEGORIAS_PRINCIPALES, type Proveedor } from '@moqugua/shared';
+import { BuscadorDirectorio } from '@/components/BuscadorDirectorio';
+import { ICONOS_CATEGORIA } from '@/lib/categorias';
 
 interface Respuesta {
   items: Proveedor[];
@@ -11,6 +13,10 @@ interface Respuesta {
 
 interface Props {
   searchParams: Promise<{ q?: string; provinciaSlug?: string; distritoSlug?: string; categoriaSlug?: string }>;
+}
+
+function chip(activo: boolean) {
+  return `rounded-full px-3 py-1.5 text-sm ${activo ? 'bg-vino-700 text-white' : 'border border-arena-200 bg-white hover:border-vino-600'}`;
 }
 
 export default async function DirectorioPage({ searchParams }: Props) {
@@ -26,8 +32,20 @@ export default async function DirectorioPage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="text-2xl font-bold">Directorio</h1>
+      <h1 className="text-3xl font-extrabold text-vino-900">Directorio</h1>
       <p className="mt-1 text-sm text-neutral-600">{data.total} proveedores encontrados</p>
+
+      <div className="mt-5">
+        <BuscadorDirectorio placeholder="Busca por nombre o descripción..." />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href="/directorio" className={chip(!filtros.categoriaSlug)}>Todas</Link>
+        {CATEGORIAS_PRINCIPALES.map((c) => (
+          <Link key={c.slug} href={`/directorio?categoriaSlug=${c.slug}`} className={chip(filtros.categoriaSlug === c.slug)}>
+            {ICONOS_CATEGORIA[c.slug]} {c.nombre}
+          </Link>
+        ))}
+      </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {data.items.map((p) => (
@@ -48,9 +66,12 @@ export default async function DirectorioPage({ searchParams }: Props) {
           </Link>
         ))}
         {data.items.length === 0 && (
-          <p className="text-neutral-500">
-            Sin resultados todavía — o la API no está corriendo (ver docker-compose.yml).
-          </p>
+          <div className="rounded-2xl border border-dashed border-arena-200 p-8 text-center sm:col-span-2">
+            <p className="text-neutral-600">Todavía no hay negocios aquí.</p>
+            <Link href="/registro-proveedor" className="mt-3 inline-block font-semibold text-vino-600">
+              Registra el primero →
+            </Link>
+          </div>
         )}
       </div>
     </main>
