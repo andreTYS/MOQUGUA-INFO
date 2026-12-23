@@ -55,6 +55,7 @@ export default async function HomePage() {
   const categorias = (
     <section className="contenedor">
       <Titulo rotulo="Directorio" titulo="Todo lo que necesitas, por categoría" />
+      <Link href="/categorias" className="mt-2 inline-block text-sm font-semibold text-vino-600">Ver todas las categorías →</Link>
       <div className="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {CATEGORIAS_PRINCIPALES.map((c) => (
           <Link key={c.slug} href={`/directorio?categoriaSlug=${c.slug}`} className="tarjeta-enlace flex flex-col items-center gap-2.5 px-2 py-4 text-center sm:flex-row sm:items-start sm:gap-4 sm:p-5 sm:text-left">

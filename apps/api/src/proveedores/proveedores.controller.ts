@@ -71,6 +71,11 @@ export class ProveedoresController {
     return this.proveedores.moderar(id, aprobar);
   }
 
+  @Get('conteo')
+  conteo() {
+    return this.proveedores.conteoPorSubcategoria();
+  }
+
   @Get(':id')
   async verFicha(@Param('id') id: string) {
     const proveedor = await this.proveedores.buscarPorId(id);

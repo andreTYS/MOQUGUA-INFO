@@ -86,6 +86,19 @@ export class ProveedoresService {
     return { items, total, pagina, porPagina };
   }
 
+  // Cuántos negocios publicados hay en cada subcategoría.
+  conteoPorSubcategoria() {
+    return this.repo
+      .createQueryBuilder('p')
+      .select('p.categoriaSlug', 'categoria')
+      .addSelect('p.subcategoriaSlug', 'subcategoria')
+      .addSelect('COUNT(*)::int', 'total')
+      .where('p.estadoModeracion = :estado', { estado: 'aprobado' })
+      .groupBy('p.categoriaSlug')
+      .addGroupBy('p.subcategoriaSlug')
+      .getRawMany<{ categoria: string; subcategoria: string | null; total: number }>();
+  }
+
   async buscarPorId(id: string) {
     const proveedor = await this.repo.findOne({ where: { id } });
     if (!proveedor) throw new NotFoundException('Proveedor no encontrado');

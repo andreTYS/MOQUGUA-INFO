@@ -60,6 +60,15 @@ export default async function DirectorioPage({ searchParams }: Props) {
             </Link>
           ))}
         </div>
+        {filtros.categoriaSlug && (
+          <div className="mt-3 flex flex-wrap gap-2" aria-label="Subcategorías">
+            {CATEGORIAS_PRINCIPALES.find((c) => c.slug === filtros.categoriaSlug)?.subcategorias.map((s) => (
+              <Link key={s.slug} href={`/directorio?categoriaSlug=${filtros.categoriaSlug}&subcategoriaSlug=${s.slug}`} className={`rounded-full px-3 py-1.5 text-sm ${filtros.subcategoriaSlug === s.slug ? 'bg-vino-700 text-white' : 'border border-arena-200 bg-white'}`}>
+                {s.nombre}
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="mt-6 grid gap-3 xl:grid-cols-2">
           {data.items.map((p) => <TarjetaProveedor key={p.id} p={p} />)}
         </div>

@@ -3,6 +3,7 @@ import { Plus, Siren } from 'lucide-react';
 
 const ENLACES = [
   { href: '/directorio', texto: 'Directorio' },
+  { href: '/categorias', texto: 'Categorías' },
   { href: '/mapa', texto: 'Mapa' },
   { href: '/agenda', texto: 'Agenda' },
   { href: '/trivia', texto: 'Trivia' },
