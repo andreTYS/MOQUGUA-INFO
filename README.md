@@ -19,7 +19,7 @@ Ver [docs/PRD.md](./docs/PRD.md) para el documento de producto completo y [CLAUD
 npm install
 
 # 2. Levantar PostgreSQL+PostGIS y Redis
-docker compose up -d db redis
+docker compose up -d moqugua-db moqugua-redis
 
 # 3. Configurar variables de entorno
 cp apps/api/.env.example apps/api/.env
@@ -46,8 +46,8 @@ La taxonomía territorial (provincias/distritos) y de categorías se siembra aut
 ```bash
 cp .env.example .env   # completar DB_PASSWORD, JWT_SECRET y los nombres de Traefik
 docker compose up -d --build
-docker compose exec api node dist/seed.js
-docker compose exec -e ADMIN_CORREO=... -e ADMIN_PASSWORD=... api node dist/crear-admin.js
+docker compose exec moqugua-api node dist/seed.js
+docker compose exec -e ADMIN_CORREO=... -e ADMIN_PASSWORD=... moqugua-api node dist/crear-admin.js
 ```
 
 Las migraciones se aplican solas al arrancar la API. Para generar una nueva tras cambiar entidades (con la base local levantada): `npm run build --workspace=apps/api`, y en `apps/api`, `npx typeorm migration:generate src/migrations/Nombre -d dist/data-source.js --esm`; luego registrarla en `src/config/typeorm.config.ts`.

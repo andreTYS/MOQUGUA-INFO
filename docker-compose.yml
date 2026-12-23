@@ -1,7 +1,9 @@
 name: moqugua-info
 
+# Los nombres llevan prefijo porque la red de Traefik es compartida con otros
+# proyectos del VPS: nombres como "api" o "db" chocarían entre sí.
 services:
-  db:
+  moqugua-db:
     image: postgis/postgis:16-3.4
     restart: unless-stopped
     environment:
@@ -20,22 +22,22 @@ services:
       timeout: 5s
       retries: 10
 
-  redis:
+  moqugua-redis:
     image: redis:7-alpine
     restart: unless-stopped
     volumes:
       - redis_data:/data
 
-  api:
+  moqugua-api:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     restart: unless-stopped
     depends_on:
-      db:
+      moqugua-db:
         condition: service_healthy
     environment:
-      DB_HOST: db
+      DB_HOST: moqugua-db
       DB_PORT: 5432
       DB_USER: ${DB_USER:-moqugua}
       DB_PASSWORD: ${DB_PASSWORD:-moqugua}
@@ -55,7 +57,7 @@ services:
       - traefik_default
       - default
 
-  web:
+  moqugua-web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -64,9 +66,9 @@ services:
         NEXT_PUBLIC_API_URL: https://api.${DOMINIO:-moquegua.info}/api
     restart: unless-stopped
     depends_on:
-      - api
+      - moqugua-api
     environment:
-      API_URL_INTERNAL: http://api:3000/api
+      API_URL_INTERNAL: http://moqugua-api:3000/api
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}

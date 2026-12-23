@@ -68,7 +68,7 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 
 ```bash
 npm install                        # instala todo el monorepo
-docker compose up -d db redis      # levanta PostgreSQL+PostGIS y Redis
+docker compose up -d moqugua-db moqugua-redis      # levanta PostgreSQL+PostGIS y Redis
 npm run dev:api                    # API en :3000
 npm run dev:web                    # Web (Next dev)
 npm run build --workspace=apps/api && npm run db:seed   # siembra hub cultural
