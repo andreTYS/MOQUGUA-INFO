@@ -60,8 +60,9 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 4. **Mover el caché de clima a Redis** (ya está el contenedor levantado en `docker-compose.yml`, solo falta cablear `ioredis`/`cache-manager`).
 5. **Autenticación de proveedores**: hoy el registro (`POST /proveedores`) no requiere login; falta decidir si el proveedor se registra con cuenta desde el inicio o se vincula después (afecta `PATCH /proveedores/:id`, que sí exige ser el dueño).
 6. **Subida de imágenes** (galería de fichas) — el PRD pide S3/Cloudflare R2 + CDN; no implementado aún, los campos (`galeriaUrls`) ya existen como array de URLs.
-7. **Ajustar el nombre de la red externa de Traefik** en `docker-compose.yml` (`traefik_default`) al nombre real que usa su stack en el VPS Hostinger.
+7. ~~Ajustar el nombre de la red externa de Traefik~~ — **hecho**: es `traefik-network` (confirmado vía `vps_docker_get` sobre el proyecto `traefik-n0do` real en el VPS), ya reflejado en `docker-compose.yml`/`docker-compose.prod.yml`. Certresolver real: `letsencrypt` (coincide con lo que ya se había usado).
 8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
+9. **Despliegue**: resuelto vía CI/CD en `.github/workflows/deploy.yml` (build + push a GHCR + deploy con `hostinger/deploy-on-vps@v2` sobre el Docker Manager del VPS, id `1342362`). El Docker Manager de Hostinger **no soporta `build:`** en el compose, por eso existe `docker-compose.prod.yml` (imágenes `ghcr.io/andretys/moqugua-info-{api,web}:latest`) separado de `docker-compose.yml` (dev local). Falta que André agregue los secrets del repo (`HOSTINGER_API_KEY`, `APP_JWT_SECRET`, `APP_DB_PASSWORD`, `APP_OPENWEATHERMAP_KEY` — ver README) para que el workflow corra de punta a punta; hasta entonces el push a `main` deja el job en rojo en "Actions".
 
 ## Comandos útiles
 

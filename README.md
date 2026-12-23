@@ -41,7 +41,20 @@ La taxonomía territorial (provincias/distritos) y de categorías se siembra aut
 
 ## Despliegue
 
-`docker-compose.yml` en la raíz está pensado para correr junto a tu stack de Traefik existente en el VPS Hostinger (red externa `traefik_default`). Ajusta los hosts (`moquegua.info`, `api.moquegua.info`) y el nombre real de tu red de Traefik según tu configuración actual.
+El despliegue real al VPS Hostinger (id `1342362`, `76.13.234.161`) es **automático vía GitHub Actions** (`.github/workflows/deploy.yml`): cada push a `main` compila las imágenes de `api` y `web`, las sube a GHCR (`ghcr.io/andretys/moqugua-info-api`/`-web`) usando el `GITHUB_TOKEN` propio de Actions (sin credenciales manuales), y despliega `docker-compose.prod.yml` en el VPS a través del Docker Manager de Hostinger (`hostinger/deploy-on-vps@v2`), que ya corre Traefik (`traefik-n0do`, red externa `traefik-network`, certresolver `letsencrypt`) para el resto de tus sitios.
+
+**Setup único pendiente (una sola vez, en GitHub):** en `Settings → Secrets and variables → Actions` del repo, agrega estos secrets:
+
+| Secret | Qué va ahí |
+|---|---|
+| `HOSTINGER_API_KEY` | API key personal de Hostinger (hPanel → cuenta → API) |
+| `APP_JWT_SECRET` | Cadena larga y aleatoria para firmar los JWT |
+| `APP_DB_PASSWORD` | Password para el usuario de Postgres en el VPS |
+| `APP_OPENWEATHERMAP_KEY` | API key de OpenWeatherMap (opcional, para el clima del Hub Cultural) |
+
+Con eso puesto, el próximo push a `main` (o "Run workflow" manual en la pestaña Actions) ya despliega de verdad. No hace falta pasarme ninguna credencial a mí: todo queda en los secrets del propio repo.
+
+`docker-compose.yml` (con `build:`) sigue siendo para desarrollo local; `docker-compose.prod.yml` (con `image:` pre-construida) es el que se despliega en el VPS, porque el Docker Manager de Hostinger no soporta `build:`.
 
 ## Estado del desarrollo (Fase 1 del roadmap del PRD)
 

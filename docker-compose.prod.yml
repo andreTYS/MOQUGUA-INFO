@@ -1,0 +1,77 @@
+name: moqugua-info
+
+# Variante de producción para el Docker Manager de Hostinger: usa imágenes
+# ya construidas (ghcr.io) en vez de `build:`, que el Docker Manager no soporta.
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-moqugua}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-moqugua}
+      POSTGRES_DB: ${DB_NAME:-moqugua_info}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-moqugua}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+  api:
+    image: ghcr.io/andretys/moqugua-info-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-moqugua}
+      DB_PASSWORD: ${DB_PASSWORD:-moqugua}
+      DB_NAME: ${DB_NAME:-moqugua_info}
+      DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-false}
+      JWT_SECRET: ${JWT_SECRET}
+      OPENWEATHERMAP_API_KEY: ${OPENWEATHERMAP_API_KEY}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://moquegua.info}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.moqugua-api.rule=Host(`api.moquegua.info`)
+      - traefik.http.routers.moqugua-api.entrypoints=websecure
+      - traefik.http.routers.moqugua-api.tls.certresolver=letsencrypt
+      - traefik.http.services.moqugua-api.loadbalancer.server.port=3000
+    networks:
+      - traefik-network
+      - default
+
+  web:
+    image: ghcr.io/andretys/moqugua-info-web:latest
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: https://api.moquegua.info/api
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.moqugua-web.rule=Host(`moquegua.info`,`www.moquegua.info`)
+      - traefik.http.routers.moqugua-web.entrypoints=websecure
+      - traefik.http.routers.moqugua-web.tls.certresolver=letsencrypt
+      - traefik.http.services.moqugua-web.loadbalancer.server.port=3000
+    networks:
+      - traefik-network
+      - default
+
+volumes:
+  db_data:
+  redis_data:
+
+networks:
+  traefik-network:
+    external: true
