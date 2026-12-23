@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
+import { BadgeCheck, Navigation, Phone } from 'lucide-react';
 import { Icono } from '@/components/Icono';
 import { METODOS_PAGO, categoria, distrito, pedir, provincia, subcategoria, type Ficha } from '@/lib/datos';
 
@@ -30,11 +31,11 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
       <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_340px]">
         <article className="tarjeta p-6 md:p-8">
           <div className="flex items-start gap-4">
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
+            <span className="flex h-14 w-14 shrink-0 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
             <div>
-              <h1 className="text-3xl font-semibold text-vino-900">{p.razonSocialONombre}</h1>
+              <h1 className="text-2xl font-semibold text-vino-900 md:text-3xl">{p.razonSocialONombre}</h1>
               <p className="mt-1 text-sm font-medium text-sol-500">{subcategoria(p.subcategoriaSlug)?.nombre ?? categoria(p.categoriaSlug)?.nombre}</p>
-              {p.selloVerificado && <p className="mt-2 text-sm font-semibold text-olivo-600">✓ Proveedor verificado</p>}
+              {p.selloVerificado && <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-olivo-600"><BadgeCheck className="h-4 w-4" aria-hidden="true" /> Proveedor verificado</p>}
             </div>
           </div>
           {p.descripcion && <p className="mt-6 leading-relaxed whitespace-pre-line">{p.descripcion}</p>}
@@ -44,11 +45,11 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
             {!!p.metodosPagoAceptados?.length && <div><dt className="rotulo">Medios de pago</dt><dd className="mt-1">{p.metodosPagoAceptados.map((m) => METODOS_PAGO[m] ?? m).join(' · ')}</dd></div>}
           </dl>
         </article>
-        <aside className="tarjeta space-y-3 p-6 lg:self-start">
+        <aside className="tarjeta order-first space-y-3 p-5 lg:order-none lg:self-start lg:p-6">
           <h2 className="text-lg font-semibold">Contacto</h2>
           {p.contacto?.whatsapp && <BotonWhatsapp proveedorId={p.id} whatsapp={p.contacto.whatsapp} />}
-          {p.contacto?.telefono && <a href={`tel:${p.contacto.telefono}`} className="boton-suave w-full"><Icono nombre="telefono" className="h-4 w-4" /> Llamar</a>}
-          <a href={mapa} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Icono nombre="ubicacion" className="h-4 w-4" /> Cómo llegar</a>
+          {p.contacto?.telefono && <a href={`tel:${p.contacto.telefono}`} className="boton-suave w-full"><Phone className="h-4 w-4" aria-hidden="true" /> Llamar</a>}
+          <a href={mapa} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Navigation className="h-4 w-4" aria-hidden="true" /> Cómo llegar</a>
           <p className="pt-2 text-xs text-neutral-500">El acuerdo y el pago se hacen directamente con el proveedor.</p>
         </aside>
       </div>

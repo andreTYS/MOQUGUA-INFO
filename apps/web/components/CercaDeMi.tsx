@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { LocateFixed } from 'lucide-react';
 
 export function CercaDeMi() {
   const [estado, setEstado] = useState<'listo' | 'buscando' | 'error'>('listo');
@@ -23,7 +24,8 @@ export function CercaDeMi() {
   return (
     <div>
       <button type="button" onClick={ubicar} className="boton-suave w-full">
-        {estado === 'buscando' ? 'Ubicándote...' : '📍 Cerca de mí'}
+        <LocateFixed className="h-4 w-4" aria-hidden="true" />
+        {estado === 'buscando' ? 'Ubicándote...' : 'Cerca de mí'}
       </button>
       {estado === 'error' && <p className="mt-1 text-xs text-red-700">No pudimos obtener tu ubicación. Revisa los permisos del navegador.</p>}
     </div>

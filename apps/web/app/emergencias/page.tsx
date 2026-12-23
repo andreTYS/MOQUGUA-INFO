@@ -1,5 +1,5 @@
 import { TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
-import { Icono } from '@/components/Icono';
+import { Phone } from 'lucide-react';
 import { pedir } from '@/lib/datos';
 
 export const metadata = { title: 'Emergencias — moquegua.info' };
@@ -29,7 +29,7 @@ export default async function EmergenciasPage() {
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {NACIONALES.map(([numero, nombre]) => (
           <a key={numero} href={`tel:${numero}`} className="tarjeta-enlace flex items-center gap-4 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700"><Icono nombre="telefono" /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-700"><Phone className="h-5 w-5" aria-hidden="true" /></span>
             <span><span className="block font-display text-2xl font-bold">{numero}</span><span className="text-sm text-neutral-600">{nombre}</span></span>
           </a>
         ))}

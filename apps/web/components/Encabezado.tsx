@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Icono } from './Icono';
+import { Plus, Siren } from 'lucide-react';
 
 const ENLACES = [
   { href: '/directorio', texto: 'Directorio' },
@@ -32,21 +32,11 @@ export function Encabezado() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/emergencias" className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
-            <Icono nombre="alerta" className="h-4 w-4" />
-            <span className="hidden sm:inline">Emergencias</span>
+          <Link href="/emergencias" className="hidden items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 md:flex">
+            <Siren className="h-4 w-4" aria-hidden="true" /> Emergencias
           </Link>
-          <Link href="/registro-proveedor" className="boton hidden !py-2.5 sm:inline-flex">Registra tu negocio</Link>
-          <details className="relative md:hidden">
-            <summary className="cursor-pointer list-none rounded-xl border border-arena-200 p-2" aria-label="Menú">
-              <Icono nombre="menu" />
-            </summary>
-            <div className="tarjeta absolute right-0 mt-2 flex w-56 flex-col p-2 shadow-xl">
-              {[...ENLACES, { href: '/registro-proveedor', texto: 'Registra tu negocio' }].map((e) => (
-                <a key={e.href} href={e.href} className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-arena-100">{e.texto}</a>
-              ))}
-            </div>
-          </details>
+          <Link href="/registro-proveedor" className="boton hidden !py-2.5 md:inline-flex"><Plus className="h-4 w-4" aria-hidden="true" /> Registra tu negocio</Link>
+          <Link href="/#provincias" className="rounded-full bg-arena-100 px-3 py-1.5 text-xs font-semibold text-vino-700 md:hidden">Distritos</Link>
         </div>
       </div>
     </header>

@@ -1,5 +1,7 @@
 'use client';
 
+import { MessageCircle } from 'lucide-react';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 // Registra el clic antes de abrir WhatsApp (métrica de leads, PRD secc. 4.2).
@@ -16,7 +18,7 @@ export function BotonWhatsapp({ proveedorId, whatsapp }: { proveedorId: string; 
       onClick={() => void fetch(`${API_URL}/proveedores/${proveedorId}/clic-whatsapp`, { method: 'POST' }).catch(() => {})}
       className="boton w-full !bg-[#0f7a4c] hover:!bg-[#0a5c39]"
     >
-      Contactar por WhatsApp
+      <MessageCircle className="h-5 w-5" aria-hidden="true" /> Contactar por WhatsApp
     </a>
   );
 }

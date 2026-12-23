@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { Check, LocateFixed } from 'lucide-react';
 import { TAXONOMIA_TERRITORIAL, CATEGORIAS_PRINCIPALES } from '@moqugua/shared';
 import { METODOS_PAGO } from '@/lib/datos';
 
@@ -105,7 +106,7 @@ export function FormularioRegistro() {
           className="boton-suave"
           onClick={() => navigator.geolocation.getCurrentPosition(({ coords }) => setPunto({ lat: coords.latitude, lng: coords.longitude }))}
         >
-          {punto ? '✓ Ubicación guardada' : '📍 Estoy en mi negocio: usar mi ubicación'}
+          {punto ? <><Check className="h-4 w-4" aria-hidden="true" /> Ubicación guardada</> : <><LocateFixed className="h-4 w-4" aria-hidden="true" /> Estoy en mi negocio: usar mi ubicación</>}
         </button>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo texto="WhatsApp"><input name="whatsapp" type="tel" required className="campo" placeholder="9XXXXXXXX" /></Campo>

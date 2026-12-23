@@ -30,3 +30,8 @@ h1, h2 { font-family: var(--font-display); letter-spacing: -0.015em; }
 @utility boton-suave { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-arena-200 bg-white px-5 py-3 text-sm font-semibold transition hover:border-vino-600; }
 @utility campo { @apply w-full rounded-xl border border-arena-200 bg-white px-3.5 py-3 text-sm; }
 @utility rotulo { @apply text-xs font-semibold tracking-[0.14em] text-sol-500 uppercase; }
+
+/* Carrusel táctil en móvil; rejilla normal desde tablet. */
+@utility carrusel {
+  @apply -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] *:w-[78%] *:shrink-0 *:snap-start sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 sm:*:w-auto;
+}

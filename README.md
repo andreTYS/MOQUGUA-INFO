@@ -52,6 +52,8 @@ docker compose exec -e ADMIN_CORREO=... -e ADMIN_PASSWORD=... moqugua-api node d
 
 Para usar una foto real en la portada, guárdala como `apps/web/public/fotos/portada.jpg` (horizontal, idealmente menor a 400 KB) y vuelve a compilar.
 
+En sitios de prueba, `docker compose exec moqugua-api node dist/seed-demo.js` crea negocios ficticios en todos los distritos (`... seed-demo.js borrar` los elimina).
+
 Las migraciones se aplican solas al arrancar la API. Para generar una nueva tras cambiar entidades (con la base local levantada): `npm run build --workspace=apps/api`, y en `apps/api`, `npx typeorm migration:generate src/migrations/Nombre -d dist/data-source.js --esm`; luego registrarla en `src/config/typeorm.config.ts`.
 
 ## Estado del desarrollo (Fase 1 del roadmap del PRD)
