@@ -7,9 +7,9 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
-    // El directorio y el hub cultural cambian poco; revalidar cada 5 min
-    // evita golpear la API en cada visita (SEO/rendimiento — PRD secc. 7).
-    next: { revalidate: 300 },
+    // Sin caché: con revalidación cada 5 min, la portada y el mapa seguían
+    // mostrando listas vacías en producción. La API está en la misma red.
+    cache: 'no-store',
   });
   if (!res.ok) {
     throw new Error(`Error ${res.status} llamando a ${path}`);
