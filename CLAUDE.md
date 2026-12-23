@@ -61,7 +61,7 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 5. **Autenticación de proveedores**: hoy el registro (`POST /proveedores`) no requiere login; falta decidir si el proveedor se registra con cuenta desde el inicio o se vincula después (afecta `PATCH /proveedores/:id`, que sí exige ser el dueño).
 6. **Subida de imágenes** (galería de fichas) — el PRD pide S3/Cloudflare R2 + CDN; no implementado aún, los campos (`galeriaUrls`) ya existen como array de URLs.
 7. **Definir en `.env` del VPS los nombres reales de Traefik** (`TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERTRESOLVER`).
-9. **Falta la interfaz del panel admin** (hoy se modera por API/Swagger).
+9. **Panel admin** en `/admin` (moderación, artículos, emergencias). Falta: auditoría de acciones, 2FA, solicitudes ARCO y gestión de usuarios.
 8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
 
 ## Comandos útiles

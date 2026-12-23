@@ -9,6 +9,7 @@ import { ProveedoresModule } from './proveedores/proveedores.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { ConsentimientosModule } from './consentimientos/consentimientos.module.js';
 import { HubCulturalModule } from './hub-cultural/hub-cultural.module.js';
+import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { typeOrmConfig } from './config/typeorm.config.js';
 
@@ -23,6 +24,7 @@ import { typeOrmConfig } from './config/typeorm.config.js';
     ConsentimientosModule,
     HubCulturalModule,
     AuthModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

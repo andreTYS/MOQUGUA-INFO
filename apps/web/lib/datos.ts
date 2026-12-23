@@ -48,7 +48,7 @@ export const TIPOS_ARTICULO: Record<string, string> = {
   geografia: 'Geografía y naturaleza',
   noticia: 'Noticias',
   evento: 'Agenda',
-  cultura: 'Cultura viva',
+  dato_curioso: 'Cultura viva',
 };
 
 export const METODOS_PAGO: Record<string, string> = {

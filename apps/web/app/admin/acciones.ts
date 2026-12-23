@@ -1,0 +1,82 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { COOKIE_ADMIN, apiAdmin } from '@/lib/admin';
+
+const API_URL = process.env.API_URL_INTERNAL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+const texto = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
+
+export async function ingresar(f: FormData) {
+  const res = await fetch(`${API_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ correo: texto(f, 'correo'), password: String(f.get('password') ?? '') }),
+  });
+  if (!res.ok) redirect(`/admin/ingresar?error=${res.status === 429 ? 'bloqueado' : 'datos'}`);
+  const { accessToken } = (await res.json()) as { accessToken: string };
+  (await cookies()).set(COOKIE_ADMIN, accessToken, {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: (process.env.SITE_URL ?? '').startsWith('https://'),
+    path: '/admin',
+    maxAge: 60 * 60 * 8,
+  });
+  redirect('/admin');
+}
+
+export async function salir() {
+  (await cookies()).delete({ name: COOKIE_ADMIN, path: '/admin' });
+  redirect('/admin/ingresar');
+}
+
+// Tras cada cambio se purga la caché para que el sitio público lo muestre al instante.
+export async function moderar(f: FormData) {
+  const sello = f.get('selloVerificado');
+  await apiAdmin(`/admin/proveedores/${texto(f, 'id')}`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      estadoModeracion: texto(f, 'estado') || undefined,
+      selloVerificado: sello === null ? undefined : sello === 'true',
+    }),
+  });
+  revalidatePath('/', 'layout');
+}
+
+export async function guardarArticulo(f: FormData) {
+  const id = texto(f, 'id');
+  const distrito = texto(f, 'distrito'); // "provincia/distrito", "provincia" o vacío
+  const [provinciaSlug, distritoSlug] = distrito.split('/');
+  await apiAdmin(id ? `/admin/articulos/${id}` : '/admin/articulos', {
+    method: id ? 'PUT' : 'POST',
+    body: JSON.stringify({
+      titulo: texto(f, 'titulo'),
+      tipo: texto(f, 'tipo'),
+      contenido: texto(f, 'contenido'),
+      provinciaSlug: provinciaSlug || undefined,
+      distritoSlug: distritoSlug || undefined,
+      publicado: f.get('publicado') === 'on',
+    }),
+  });
+  revalidatePath('/', 'layout');
+  redirect('/admin/articulos');
+}
+
+export async function crearContacto(f: FormData) {
+  await apiAdmin('/admin/emergencias', {
+    method: 'POST',
+    body: JSON.stringify({
+      nombre: texto(f, 'nombre'),
+      categoria: texto(f, 'categoria'),
+      telefono: texto(f, 'telefono'),
+      provinciaSlug: texto(f, 'provinciaSlug'),
+    }),
+  });
+  revalidatePath('/', 'layout');
+}
+
+export async function borrarContacto(f: FormData) {
+  await apiAdmin(`/admin/emergencias/${texto(f, 'id')}`, { method: 'DELETE' });
+  revalidatePath('/', 'layout');
+}
