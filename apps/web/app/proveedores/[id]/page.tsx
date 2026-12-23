@@ -1,59 +1,56 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { apiFetch } from '@/lib/api';
-import type { Proveedor } from '@moqugua/shared';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
+import { Icono } from '@/components/Icono';
+import { METODOS_PAGO, categoria, distrito, pedir, provincia, subcategoria, type Ficha } from '@/lib/datos';
 
-interface Props {
-  params: Promise<{ id: string }>;
-}
-
-export default async function FichaProveedorPage({ params }: Props) {
+export default async function FichaProveedorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const p = await pedir<Ficha | null>(`/proveedores/${encodeURIComponent(id)}`, null);
+  if (!p) notFound();
 
-  let proveedor: Proveedor;
-  try {
-    proveedor = await apiFetch<Proveedor>(`/proveedores/${id}`);
-  } catch {
-    notFound();
-  }
+  const lugar = [p.direccionReferencial, distrito(p.distritoSlug)?.nombre, provincia(p.provinciaSlug)?.nombre].filter(Boolean).join(', ');
+  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.razonSocialONombre}, ${lugar}, Moquegua, Perú`)}`;
+  const datosEstructurados = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: p.razonSocialONombre,
+    description: p.descripcion ?? undefined,
+    telephone: p.contacto?.telefono,
+    address: { '@type': 'PostalAddress', streetAddress: p.direccionReferencial ?? undefined, addressLocality: distrito(p.distritoSlug)?.nombre, addressRegion: 'Moquegua', addressCountry: 'PE' },
+  };
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <div className="flex items-start justify-between">
-        <h1 className="text-2xl font-bold">{proveedor!.razonSocialONombre}</h1>
-        {proveedor!.selloVerificado && (
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-            Proveedor Verificado
-          </span>
-        )}
-      </div>
-
-      {proveedor!.descripcion && <p className="mt-3 text-neutral-700">{proveedor!.descripcion}</p>}
-
-      {proveedor!.horariosAtencion && (
-        <p className="mt-4 text-sm text-neutral-600">
-          <span className="font-medium">Horarios:</span> {proveedor!.horariosAtencion}
-        </p>
-      )}
-
-      {proveedor!.metodosPagoAceptados?.length > 0 && (
-        <p className="mt-1 text-sm text-neutral-600">
-          <span className="font-medium">Métodos de pago:</span> {proveedor!.metodosPagoAceptados.join(', ')}
-        </p>
-      )}
-
-      <div className="mt-6 flex gap-3">
-        {proveedor!.contacto?.whatsapp && (
-          <BotonWhatsapp proveedorId={proveedor!.id} whatsapp={proveedor!.contacto.whatsapp} />
-        )}
-        {proveedor!.contacto?.telefono && (
-          <a
-            href={`tel:${proveedor!.contacto.telefono}`}
-            className="rounded-lg border border-neutral-300 px-5 py-3 text-sm font-medium hover:bg-neutral-100"
-          >
-            Llamar
-          </a>
-        )}
+    <main className="contenedor py-10">
+      {/* Se escapa "<" para que el texto del proveedor no pueda cerrar la etiqueta script. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados).replace(/</g, '\\u003c') }} />
+      <nav className="text-sm text-neutral-500">
+        <Link href="/directorio">Directorio</Link> / <Link href={`/directorio?categoriaSlug=${p.categoriaSlug}`}>{categoria(p.categoriaSlug)?.nombre}</Link>
+      </nav>
+      <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <article className="tarjeta p-6 md:p-8">
+          <div className="flex items-start gap-4">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
+            <div>
+              <h1 className="text-3xl font-semibold text-vino-900">{p.razonSocialONombre}</h1>
+              <p className="mt-1 text-sm font-medium text-sol-500">{subcategoria(p.subcategoriaSlug)?.nombre ?? categoria(p.categoriaSlug)?.nombre}</p>
+              {p.selloVerificado && <p className="mt-2 text-sm font-semibold text-olivo-600">✓ Proveedor verificado</p>}
+            </div>
+          </div>
+          {p.descripcion && <p className="mt-6 leading-relaxed whitespace-pre-line">{p.descripcion}</p>}
+          <dl className="mt-8 grid gap-5 border-t border-arena-200 pt-6 text-sm sm:grid-cols-2">
+            <div><dt className="rotulo">Ubicación</dt><dd className="mt-1">{lugar}</dd></div>
+            {p.horariosAtencion && <div><dt className="rotulo">Horario</dt><dd className="mt-1">{p.horariosAtencion}</dd></div>}
+            {!!p.metodosPagoAceptados?.length && <div><dt className="rotulo">Medios de pago</dt><dd className="mt-1">{p.metodosPagoAceptados.map((m) => METODOS_PAGO[m] ?? m).join(' · ')}</dd></div>}
+          </dl>
+        </article>
+        <aside className="tarjeta space-y-3 p-6 lg:self-start">
+          <h2 className="text-lg font-semibold">Contacto</h2>
+          {p.contacto?.whatsapp && <BotonWhatsapp proveedorId={p.id} whatsapp={p.contacto.whatsapp} />}
+          {p.contacto?.telefono && <a href={`tel:${p.contacto.telefono}`} className="boton-suave w-full"><Icono nombre="telefono" className="h-4 w-4" /> Llamar</a>}
+          <a href={mapa} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Icono nombre="ubicacion" className="h-4 w-4" /> Cómo llegar</a>
+          <p className="pt-2 text-xs text-neutral-500">El acuerdo y el pago se hacen directamente con el proveedor.</p>
+        </aside>
       </div>
     </main>
   );

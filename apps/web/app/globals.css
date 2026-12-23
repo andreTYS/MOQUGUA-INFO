@@ -1,22 +1,32 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
 
-/* Paleta inspirada en los valles de Moquegua: vino, terracota, arena y olivo. */
+/* Paleta de los valles de Moquegua: vino, terracota, arena y olivo. */
 @theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
   --color-vino-50: #fbf3f5;
   --color-vino-100: #f4dfe4;
   --color-vino-600: #8a2846;
   --color-vino-700: #6f1d37;
-  --color-vino-900: #3d0f20;
-  --color-sol-300: #f7c566;
-  --color-sol-500: #e08a2e;
-  --color-arena-50: #fdfaf4;
-  --color-arena-100: #f6eee0;
-  --color-arena-200: #ebdec7;
-  --color-olivo-600: #4d6b36;
+  --color-vino-900: #35101d;
+  --color-sol-300: #f4c878;
+  --color-sol-500: #b9661a;
+  --color-arena-50: #fcfaf6;
+  --color-arena-100: #f5efe4;
+  --color-arena-200: #e8ddca;
+  --color-olivo-600: #47632f;
 }
 
-body {
-  background: var(--color-arena-50);
-  color: #2a1a1f;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-}
+body { background: var(--color-arena-50); color: #24161b; }
+h1, h2 { font-family: var(--font-display); letter-spacing: -0.015em; }
+:focus-visible { outline: 2px solid var(--color-vino-600); outline-offset: 2px; }
+
+@utility contenedor { @apply mx-auto w-full max-w-6xl px-5; }
+@utility tarjeta { @apply rounded-2xl border border-arena-200 bg-white; }
+@utility tarjeta-enlace { @apply tarjeta transition hover:-translate-y-0.5 hover:border-vino-600/40 hover:shadow-xl hover:shadow-vino-900/5; }
+@utility boton { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-vino-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-vino-900 disabled:opacity-50; }
+@utility boton-suave { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-arena-200 bg-white px-5 py-3 text-sm font-semibold transition hover:border-vino-600; }
+@utility campo { @apply w-full rounded-xl border border-arena-200 bg-white px-3.5 py-3 text-sm; }
+@utility rotulo { @apply text-xs font-semibold tracking-[0.14em] text-sol-500 uppercase; }

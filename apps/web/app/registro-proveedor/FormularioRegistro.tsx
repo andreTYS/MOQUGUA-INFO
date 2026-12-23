@@ -1,33 +1,44 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { TAXONOMIA_TERRITORIAL, CATEGORIAS_PRINCIPALES } from '@moqugua/shared';
+import { METODOS_PAGO } from '@/lib/datos';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 export function FormularioRegistro() {
-  const [provinciaSlug, setProvinciaSlug] = useState(TAXONOMIA_TERRITORIAL[0].slug);
+  const [prov, setProv] = useState(TAXONOMIA_TERRITORIAL[0].slug);
+  const [cat, setCat] = useState(CATEGORIAS_PRINCIPALES[0].slug);
+  const [punto, setPunto] = useState<{ lat: number; lng: number }>();
   const [estado, setEstado] = useState<'idle' | 'enviando' | 'ok' | 'error'>('idle');
-
-  const distritos = TAXONOMIA_TERRITORIAL.find((p) => p.slug === provinciaSlug)?.distritos ?? [];
+  const distritos = TAXONOMIA_TERRITORIAL.find((p) => p.slug === prov)?.distritos ?? [];
+  const subs = CATEGORIAS_PRINCIPALES.find((c) => c.slug === cat)?.subcategorias ?? [];
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setEstado('enviando');
-    const form = new FormData(e.currentTarget);
-    const whatsapp = String(form.get('whatsapp') ?? '');
+    const f = new FormData(e.currentTarget);
+    const texto = (k: string) => String(f.get(k) ?? '').trim() || undefined;
 
     try {
       const res = await fetch(`${API_URL}/proveedores`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          razonSocialONombre: form.get('razonSocialONombre'),
-          categoriaSlug: form.get('categoriaSlug'),
-          provinciaSlug: form.get('provinciaSlug'),
-          distritoSlug: form.get('distritoSlug'),
-          descripcion: form.get('descripcion'),
-          contacto: whatsapp ? { whatsapp } : {},
+          razonSocialONombre: texto('razonSocialONombre'),
+          categoriaSlug: cat,
+          subcategoriaSlug: texto('subcategoriaSlug'),
+          provinciaSlug: prov,
+          distritoSlug: texto('distritoSlug'),
+          direccionReferencial: texto('direccionReferencial'),
+          coordenadas: punto,
+          descripcion: texto('descripcion'),
+          horariosAtencion: texto('horariosAtencion'),
+          metodosPagoAceptados: f.getAll('pago'),
+          contacto: { whatsapp: texto('whatsapp'), telefono: texto('telefono') },
+          aceptaPrivacidad: f.get('privacidad') === 'on',
+          aceptaMarketing: f.get('marketing') === 'on',
         }),
       });
       setEstado(res.ok ? 'ok' : 'error');
@@ -38,77 +49,86 @@ export function FormularioRegistro() {
 
   if (estado === 'ok') {
     return (
-      <p className="rounded-lg bg-emerald-50 p-4 text-emerald-800">
-        ¡Listo! Tu negocio quedó registrado y en revisión. Te avisaremos por WhatsApp cuando esté publicado
-        en el directorio.
-      </p>
+      <div className="tarjeta mt-8 p-8 text-center">
+        <p className="font-display text-2xl font-semibold text-olivo-600">¡Registro recibido!</p>
+        <p className="mt-2 text-neutral-600">Tu negocio está en revisión y aparecerá en el directorio al aprobarse.</p>
+        <Link href="/directorio" className="boton mt-6">Ir al directorio</Link>
+      </div>
     );
   }
 
   return (
-    <form onSubmit={enviar} className="mt-6 space-y-4">
-      <div>
-        <label className="block text-sm font-medium">Nombre del negocio / oficio</label>
-        <input name="razonSocialONombre" required className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2" />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium">Categoría</label>
-        <select name="categoriaSlug" required className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2">
-          {CATEGORIAS_PRINCIPALES.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.nombre}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium">Provincia</label>
-          <select
-            name="provinciaSlug"
-            value={provinciaSlug}
-            onChange={(e) => setProvinciaSlug(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2"
-          >
-            {TAXONOMIA_TERRITORIAL.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
+    <form onSubmit={enviar} className="mt-8 space-y-6">
+      <fieldset className="tarjeta space-y-4 p-6">
+        <legend className="rotulo px-1">Tu negocio</legend>
+        <Campo texto="Nombre del negocio u oficio"><input name="razonSocialONombre" required className="campo" /></Campo>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo texto="Categoría">
+            <select value={cat} onChange={(e) => setCat(e.target.value)} className="campo">
+              {CATEGORIAS_PRINCIPALES.map((c) => <option key={c.slug} value={c.slug}>{c.nombre}</option>)}
+            </select>
+          </Campo>
+          <Campo texto="Especialidad">
+            <select name="subcategoriaSlug" key={cat} className="campo">
+              <option value="">Elige (opcional)</option>
+              {subs.map((s) => <option key={s.slug} value={s.slug}>{s.nombre}</option>)}
+            </select>
+          </Campo>
         </div>
+        <Campo texto="Descripción"><textarea name="descripcion" rows={3} className="campo" placeholder="Qué ofreces y qué te distingue" /></Campo>
+        <Campo texto="Horario de atención"><input name="horariosAtencion" className="campo" placeholder="Lun a sáb, 8:00 a 18:00" /></Campo>
         <div>
-          <label className="block text-sm font-medium">Distrito</label>
-          <select name="distritoSlug" required className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2">
-            {distritos.map((d) => (
-              <option key={d.slug} value={d.slug}>
-                {d.nombre}
-              </option>
-            ))}
-          </select>
+          <span className="text-sm font-medium">Medios de pago</span>
+          <div className="mt-2 flex flex-wrap gap-4 text-sm">
+            {Object.entries(METODOS_PAGO).map(([k, v]) => <label key={k} className="flex items-center gap-1.5"><input type="checkbox" name="pago" value={k} /> {v}</label>)}
+          </div>
         </div>
+      </fieldset>
+
+      <fieldset className="tarjeta space-y-4 p-6">
+        <legend className="rotulo px-1">Ubicación y contacto</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo texto="Provincia">
+            <select value={prov} onChange={(e) => setProv(e.target.value)} className="campo">
+              {TAXONOMIA_TERRITORIAL.map((p) => <option key={p.slug} value={p.slug}>{p.nombre}</option>)}
+            </select>
+          </Campo>
+          <Campo texto="Distrito">
+            <select name="distritoSlug" key={prov} className="campo">
+              {distritos.map((d) => <option key={d.slug} value={d.slug}>{d.nombre}</option>)}
+            </select>
+          </Campo>
+        </div>
+        <Campo texto="Dirección o referencia"><input name="direccionReferencial" className="campo" /></Campo>
+        <button
+          type="button"
+          className="boton-suave"
+          onClick={() => navigator.geolocation.getCurrentPosition(({ coords }) => setPunto({ lat: coords.latitude, lng: coords.longitude }))}
+        >
+          {punto ? '✓ Ubicación guardada' : '📍 Estoy en mi negocio: usar mi ubicación'}
+        </button>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo texto="WhatsApp"><input name="whatsapp" type="tel" required className="campo" placeholder="9XXXXXXXX" /></Campo>
+          <Campo texto="Teléfono (opcional)"><input name="telefono" type="tel" className="campo" /></Campo>
+        </div>
+      </fieldset>
+
+      <div className="space-y-2 text-sm">
+        <label className="flex gap-2"><input type="checkbox" name="privacidad" required /> <span>Acepto la <Link href="/privacidad" target="_blank" className="font-semibold text-vino-700 underline">política de privacidad</Link> y la publicación de mis datos de contacto.</span></label>
+        <label className="flex gap-2"><input type="checkbox" name="marketing" /> <span>Quiero recibir novedades y ofertas por WhatsApp (opcional).</span></label>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium">WhatsApp de contacto</label>
-        <input name="whatsapp" placeholder="+51 9XXXXXXXX" className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2" />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium">Descripción breve</label>
-        <textarea name="descripcion" rows={3} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2" />
-      </div>
-
-      <button
-        type="submit"
-        disabled={estado === 'enviando'}
-        className="rounded-lg bg-vino-700 px-5 py-3 text-sm font-medium text-white hover:bg-vino-900 disabled:opacity-50"
-      >
-        {estado === 'enviando' ? 'Enviando...' : 'Registrar negocio gratis'}
-      </button>
-      {estado === 'error' && <p className="text-sm text-red-600">Hubo un error. Intenta de nuevo.</p>}
+      <button type="submit" disabled={estado === 'enviando'} className="boton w-full">{estado === 'enviando' ? 'Enviando...' : 'Registrar negocio gratis'}</button>
+      {estado === 'error' && <p className="text-sm text-red-700">No se pudo registrar. Revisa los datos e inténtalo de nuevo.</p>}
     </form>
+  );
+}
+
+function Campo({ texto, children }: { texto: string; children: React.ReactNode }) {
+  return (
+    <label className="block text-sm font-medium">
+      {texto}
+      <span className="mt-1.5 block font-normal">{children}</span>
+    </label>
   );
 }

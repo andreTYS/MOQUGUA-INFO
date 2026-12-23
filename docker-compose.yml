@@ -69,6 +69,7 @@ services:
       - moqugua-api
     environment:
       API_URL_INTERNAL: http://moqugua-api:3000/api
+      SITE_URL: https://${DOMINIO:-moquegua.info}
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}

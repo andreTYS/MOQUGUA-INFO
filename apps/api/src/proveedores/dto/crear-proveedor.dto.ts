@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import {
+  Equals,
   IsArray,
+  IsBoolean,
   IsLatitude,
   IsLongitude,
   IsObject,
@@ -67,4 +69,13 @@ export class CrearProveedorDto {
   @IsOptional()
   @IsObject()
   contacto?: CanalContacto;
+
+  // Ley N° 29733: sin aceptar la política de privacidad no hay registro.
+  @Equals(true, { message: 'Debes aceptar la política de privacidad' })
+  aceptaPrivacidad!: boolean;
+
+  // Opt-in separado para comunicaciones comerciales.
+  @IsOptional()
+  @IsBoolean()
+  aceptaMarketing?: boolean;
 }

@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Ip,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -16,22 +18,43 @@ import { BuscarProveedoresDto } from './dto/buscar-proveedores.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
+import { ConsentimientosService } from '../consentimientos/consentimientos.service.js';
+import type { ProveedorEntity } from './proveedor.entity.js';
+
+// El RUC/DNI y la cuenta dueña son datos internos: no salen en el directorio público.
+function vistaPublica({ rucODni: _ruc, usuarioId: _usuario, ...publico }: ProveedorEntity) {
+  return publico;
+}
 
 @ApiTags('proveedores')
 @Controller('proveedores')
 export class ProveedoresController {
-  constructor(private readonly proveedores: ProveedoresService) {}
+  constructor(
+    private readonly proveedores: ProveedoresService,
+    private readonly consentimientos: ConsentimientosService,
+  ) {}
 
   // Registro gratuito de proveedor (Fase 1, PRD secc. 4.3).
   @Post()
-  crear(@Body() dto: CrearProveedorDto) {
-    return this.proveedores.crear(dto);
+  async crear(@Body() dto: CrearProveedorDto, @Ip() ip: string) {
+    const creado = await this.proveedores.crear(dto);
+    const usuarioId = `proveedor:${creado.id}`;
+    await this.consentimientos.registrar({ usuarioId, tipoDocumento: 'politica_de_privacidad', aceptado: true, ip });
+    await this.consentimientos.registrar({
+      usuarioId,
+      tipoDocumento: 'marketing_comercial',
+      canal: 'whatsapp',
+      aceptado: dto.aceptaMarketing === true,
+      ip,
+    });
+    return vistaPublica(creado);
   }
 
   // Buscador unificado y geolocalizado (PRD secc. 4.1).
   @Get()
-  buscar(@Query() filtros: BuscarProveedoresDto) {
-    return this.proveedores.buscar(filtros);
+  async buscar(@Query() filtros: BuscarProveedoresDto) {
+    const resultado = await this.proveedores.buscar(filtros);
+    return { ...resultado, items: resultado.items.map(vistaPublica) };
   }
 
   @Get('admin/pendientes')
@@ -51,8 +74,9 @@ export class ProveedoresController {
   @Get(':id')
   async verFicha(@Param('id') id: string) {
     const proveedor = await this.proveedores.buscarPorId(id);
+    if (proveedor.estadoModeracion !== 'aprobado') throw new NotFoundException('Proveedor no encontrado');
     await this.proveedores.registrarVisita(id);
-    return proveedor;
+    return vistaPublica(proveedor);
   }
 
   // Canal de contacto trackeado (PRD secc. 4.2): registra el clic antes

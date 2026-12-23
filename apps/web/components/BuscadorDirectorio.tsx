@@ -1,33 +1,19 @@
-'use client';
+import { TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
+import { Icono } from './Icono';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-
+// Formulario GET: funciona incluso antes de que cargue JavaScript.
 export function BuscadorDirectorio({ placeholder }: { placeholder: string }) {
-  const [q, setQ] = useState('');
-  const router = useRouter();
-
-  function buscar(e: React.FormEvent) {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (q) params.set('q', q);
-    router.push(`/directorio?${params.toString()}`);
-  }
-
   return (
-    <form onSubmit={buscar} className="flex w-full max-w-xl gap-2">
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={placeholder}
-        className="w-full rounded-lg border border-neutral-300 bg-white px-4 py-3 text-sm shadow-sm focus:border-vino-600 focus:outline-none"
-      />
-      <button
-        type="submit"
-        className="rounded-lg bg-vino-700 px-5 py-3 text-sm font-medium text-white hover:bg-vino-900"
-      >
-        Buscar
-      </button>
+    <form action="/directorio" className="tarjeta flex w-full flex-col gap-2 p-2 text-neutral-900 shadow-2xl shadow-vino-900/20 sm:flex-row">
+      <label className="flex flex-1 items-center gap-2 px-3 text-neutral-400">
+        <Icono nombre="buscar" />
+        <input name="q" placeholder={placeholder} aria-label="Qué buscas" className="w-full py-3 text-sm text-neutral-900 outline-none" />
+      </label>
+      <select name="provinciaSlug" aria-label="Provincia" className="rounded-xl bg-arena-100 px-3 py-3 text-sm">
+        <option value="">Toda la región</option>
+        {TAXONOMIA_TERRITORIAL.map((p) => <option key={p.slug} value={p.slug}>{p.nombre}</option>)}
+      </select>
+      <button type="submit" className="boton">Buscar</button>
     </form>
   );
 }

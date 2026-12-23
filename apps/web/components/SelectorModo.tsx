@@ -3,11 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { COOKIE_MODO, type ModoExperiencia } from '@/lib/modo';
 
-interface Props {
-  modoActual?: ModoExperiencia;
-}
-
-export function SelectorModo({ modoActual }: Props) {
+export function SelectorModo({ modoActual }: { modoActual: ModoExperiencia }) {
   const router = useRouter();
 
   function elegir(modo: ModoExperiencia) {
@@ -16,27 +12,17 @@ export function SelectorModo({ modoActual }: Props) {
   }
 
   return (
-    <div className="flex gap-3">
-      <button
-        onClick={() => elegir('local')}
-        className={`rounded-full px-5 py-2 text-sm font-medium transition ${
-          modoActual === 'local'
-            ? 'bg-emerald-600 text-white'
-            : 'bg-white text-emerald-700 ring-1 ring-emerald-600'
-        }`}
-      >
-        Vivo en Moquegua
-      </button>
-      <button
-        onClick={() => elegir('turista')}
-        className={`rounded-full px-5 py-2 text-sm font-medium transition ${
-          modoActual === 'turista'
-            ? 'bg-sky-600 text-white'
-            : 'bg-white text-sky-700 ring-1 ring-sky-600'
-        }`}
-      >
-        Visito Moquegua
-      </button>
+    <div className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/20" role="group" aria-label="Modo de experiencia">
+      {([['local', 'Vivo en Moquegua'], ['turista', 'Visito Moquegua']] as const).map(([modo, texto]) => (
+        <button
+          key={modo}
+          onClick={() => elegir(modo)}
+          aria-pressed={modoActual === modo}
+          className={`rounded-full px-5 py-2 text-sm font-semibold transition ${modoActual === modo ? 'bg-white text-vino-900' : 'text-white hover:bg-white/10'}`}
+        >
+          {texto}
+        </button>
+      ))}
     </div>
   );
 }

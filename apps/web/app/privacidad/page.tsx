@@ -1,0 +1,24 @@
+export const metadata = { title: 'Política de privacidad — moquegua.info' };
+
+const SECCIONES = [
+  ['Responsable', 'Moqueguasoft S.A.C., operador de moquegua.info.'],
+  ['Qué datos recogemos', 'Los que escribes al registrar tu negocio (nombre comercial, categoría, ubicación, descripción, horarios y teléfonos de contacto), y la fecha y dirección IP de tu consentimiento.'],
+  ['Para qué los usamos', 'Para publicar y moderar tu ficha en el directorio. Las comunicaciones comerciales solo se envían si marcaste esa opción por separado.'],
+  ['Qué se publica', 'Los datos de la ficha aprobada son visibles para cualquier visitante, incluidos tus teléfonos de contacto.'],
+  ['Tus derechos', 'Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO, Ley N° 29733), así como retirar tu consentimiento, escribiendo a Moqueguasoft S.A.C.'],
+];
+
+export default function PrivacidadPage() {
+  return (
+    <main className="mx-auto max-w-2xl px-5 py-12">
+      <h1 className="text-4xl font-semibold text-vino-900">Política de privacidad</h1>
+      <p className="mt-3 rounded-xl bg-sol-300/30 p-4 text-sm">Versión preliminar, pendiente de revisión legal.</p>
+      {SECCIONES.map(([t, d]) => (
+        <section key={t} className="mt-7">
+          <h2 className="text-xl font-semibold">{t}</h2>
+          <p className="mt-2 leading-relaxed">{d}</p>
+        </section>
+      ))}
+    </main>
+  );
+}

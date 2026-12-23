@@ -4,6 +4,12 @@ import { HubCulturalService } from './hub-cultural.service.js';
 import { ClimaService } from './clima.service.js';
 import type { TipoArticulo } from './articulo.entity.js';
 
+const ZONAS_CLIMA: Record<string, { lat: number; lon: number }> = {
+  ilo: { lat: -17.64, lon: -71.34 },
+  moquegua: { lat: -17.19, lon: -70.93 },
+  omate: { lat: -16.67, lon: -70.97 },
+};
+
 @ApiTags('hub-cultural')
 @Controller()
 export class HubCulturalController {
@@ -38,12 +44,12 @@ export class HubCulturalController {
     return this.hub.emergenciasPorProvincia(provinciaSlug);
   }
 
+  // Coordenadas fijas por zona (costa, valle, sierra): si vinieran del cliente,
+  // cualquiera podría envenenar la caché de un distrito.
   @Get('clima/:distritoSlug')
-  climaPorDistrito(
-    @Param('distritoSlug') distritoSlug: string,
-    @Query('lat') lat: string,
-    @Query('lon') lon: string,
-  ) {
-    return this.clima.obtenerClimaPorDistrito(distritoSlug, Number(lat), Number(lon));
+  climaPorDistrito(@Param('distritoSlug') distritoSlug: string) {
+    const punto = ZONAS_CLIMA[distritoSlug];
+    if (!punto) throw new NotFoundException('Sin clima para este distrito');
+    return this.clima.obtenerClimaPorDistrito(distritoSlug, punto.lat, punto.lon);
   }
 }

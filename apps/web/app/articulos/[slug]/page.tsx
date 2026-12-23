@@ -1,32 +1,21 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { apiFetch } from '@/lib/api';
+import { TIPOS_ARTICULO, distrito, pedir, type Articulo } from '@/lib/datos';
 
-interface Articulo {
-  titulo: string;
-  contenido: string;
-  tipo: string;
-  imagenPortadaUrl?: string;
-}
-
-interface Props {
-  params: Promise<{ slug: string }>;
-}
-
-export default async function ArticuloPage({ params }: Props) {
+export default async function ArticuloPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-
-  let articulo: Articulo;
-  try {
-    articulo = await apiFetch<Articulo>(`/articulos/${slug}`);
-  } catch {
-    notFound();
-  }
+  const a = await pedir<Articulo | null>(`/articulos/${encodeURIComponent(slug)}`, null);
+  if (!a) notFound();
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <p className="text-xs uppercase tracking-wide text-emerald-700">{articulo!.tipo}</p>
-      <h1 className="mt-1 text-3xl font-bold">{articulo!.titulo}</h1>
-      <div className="prose prose-neutral mt-6 max-w-none whitespace-pre-line">{articulo!.contenido}</div>
+    <main className="mx-auto max-w-2xl px-5 py-12">
+      <Link href="/articulos" className="text-sm text-neutral-500">← Cultura e historia</Link>
+      <p className="rotulo mt-8">{TIPOS_ARTICULO[a.tipo] ?? a.tipo}</p>
+      <h1 className="mt-2 text-4xl font-semibold text-vino-900">{a.titulo}</h1>
+      <div className="mt-6 text-lg leading-relaxed whitespace-pre-line">{a.contenido}</div>
+      {a.provinciaSlug && a.distritoSlug && (
+        <Link href={`/${a.provinciaSlug}/${a.distritoSlug}`} className="boton-suave mt-10">Conoce {distrito(a.distritoSlug)?.nombre}</Link>
+      )}
     </main>
   );
 }
