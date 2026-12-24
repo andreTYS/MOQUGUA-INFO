@@ -66,6 +66,8 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 10. **Despliegue**: el que está en uso es manual en el VPS (`git pull && docker compose up -d --build`, sitio de prueba `info.moqueguasoft.com`). `.github/workflows/deploy.yml` + `docker-compose.prod.yml` (GHCR + Docker Manager de Hostinger) quedaron en modo **solo manual** (`workflow_dispatch`): antes de usarlos hay que ponerlos al día (nombres de servicios, rutas `/api`, `API_URL_INTERNAL`, copias de seguridad) porque chocan con el despliegue manual.
 11. **Copias de seguridad**: servicio `moqugua-backup` (diaria, en `./backups`, 14 días); restaurar con `infra/backup/restaurar.sh`. Falta guardar una copia fuera del VPS.
 
+**Pedidos de servicio:** `/solicitar` (público, sin cuenta) y `/admin/solicitudes` (el equipo reenvía por WhatsApp a hasta 3 negocios). Versión simple de "cotización rápida" del PRD; no hay envío automático ni tablero público.
+
 **Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: cuentas de usuario y proveedor, fotos, pagos, ruleta/puntos/cupones, asistente IA, bilingüe, cotizaciones, notificaciones.
 
 ## Comandos útiles

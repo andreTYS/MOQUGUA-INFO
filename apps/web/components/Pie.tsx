@@ -12,7 +12,7 @@ export function Pie() {
         </div>
         <Columna titulo="Categorías" enlaces={CATEGORIAS_PRINCIPALES.map((c) => [`/directorio?categoriaSlug=${c.slug}`, c.nombre])} />
         <Columna titulo="Provincias" enlaces={TAXONOMIA_TERRITORIAL.map((p) => [`/directorio?provinciaSlug=${p.slug}`, p.nombre])} />
-        <Columna titulo="Plataforma" enlaces={[['/registro-proveedor', 'Registra tu negocio'], ['/categorias', 'Todas las categorías'], ['/articulos', 'Cultura e historia'], ['/mapa', 'Mapa de negocios'], ['/agenda', 'Agenda de eventos'], ['/trivia', 'Trivia Moquegua'], ['/emergencias', 'Emergencias'], ['/privacidad', 'Política de privacidad']]} />
+        <Columna titulo="Plataforma" enlaces={[['/registro-proveedor', 'Registra tu negocio'], ['/solicitar', 'Pide un servicio'], ['/categorias', 'Todas las categorías'], ['/articulos', 'Cultura e historia'], ['/mapa', 'Mapa de negocios'], ['/agenda', 'Agenda de eventos'], ['/trivia', 'Trivia Moquegua'], ['/emergencias', 'Emergencias'], ['/privacidad', 'Política de privacidad']]} />
       </div>
       <p className="border-t border-white/10 py-5 text-center text-xs opacity-60">© 2026 Moqueguasoft S.A.C.</p>
     </footer>

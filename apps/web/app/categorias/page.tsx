@@ -19,6 +19,7 @@ export default async function CategoriasPage() {
   return (
     <main className="contenedor py-6 md:py-10">
       <h1 className="text-3xl font-semibold text-vino-900">Categorías</h1>
+      <Link href="/solicitar" className="mt-2 inline-block text-sm font-semibold text-vino-600">¿Necesitas un servicio? Pídelo aquí →</Link>
       <nav aria-label="Ir a categoría" className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
         {CATEGORIAS_PRINCIPALES.map((c) => (
           <a key={c.slug} href={`#${c.slug}`} className="flex shrink-0 items-center gap-1.5 rounded-full border border-arena-200 bg-white px-3.5 py-2 text-sm font-medium">

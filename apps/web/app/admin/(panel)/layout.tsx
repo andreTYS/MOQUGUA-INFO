@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { salir } from '../acciones';
 
-const SECCIONES = [['/admin', 'Resumen'], ['/admin/negocios', 'Negocios'], ['/admin/resenas', 'Reseñas'], ['/admin/articulos', 'Artículos'], ['/admin/emergencias', 'Emergencias']];
+const SECCIONES = [['/admin', 'Resumen'], ['/admin/negocios', 'Negocios'], ['/admin/solicitudes', 'Pedidos'], ['/admin/resenas', 'Reseñas'], ['/admin/articulos', 'Artículos'], ['/admin/emergencias', 'Emergencias']];
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (

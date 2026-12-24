@@ -87,3 +87,13 @@ export async function moderarResena(f: FormData) {
   await apiAdmin(`/admin/resenas/${texto(f, 'id')}`, { method: 'PATCH', body: JSON.stringify({ estado: texto(f, 'estado') }) });
   revalidatePath('/', 'layout');
 }
+
+export async function atenderSolicitud(f: FormData) {
+  await apiAdmin(`/admin/solicitudes/${texto(f, 'id')}/atendida`, { method: 'PATCH' });
+  revalidatePath('/admin/solicitudes');
+}
+
+export async function borrarSolicitud(f: FormData) {
+  await apiAdmin(`/admin/solicitudes/${texto(f, 'id')}`, { method: 'DELETE' });
+  revalidatePath('/admin/solicitudes');
+}

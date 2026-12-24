@@ -101,6 +101,16 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <div className="contenedor">
+        <Link href="/solicitar" className="tarjeta-enlace flex items-center justify-between gap-4 p-5">
+          <span>
+            <span className="block font-semibold text-vino-900">¿No encuentras lo que buscas?</span>
+            <span className="text-sm text-neutral-600">Pide un servicio y te contactan por WhatsApp.</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-vino-700" aria-hidden="true" />
+        </Link>
+      </div>
+
       <nav aria-label="Explora" className="contenedor grid grid-cols-3 gap-2.5 md:gap-4">
         {([['/mapa', 'Mapa', MapaIcono], ['/agenda', 'Agenda', CalendarDays], ['/trivia', 'Trivia', Gamepad2]] as const).map(([href, texto, Dibujo]) => (
           <Link key={href} href={href} className="tarjeta-enlace flex flex-col items-center gap-2 p-4 text-sm font-semibold md:flex-row md:justify-center">
