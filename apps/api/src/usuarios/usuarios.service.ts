@@ -12,7 +12,7 @@ export class UsuariosService {
     return this.usuarios
       .createQueryBuilder('u')
       .addSelect('u.passwordHash')
-      .where('u.correo = :correo', { correo })
+      .where('LOWER(u.correo) = LOWER(:correo)', { correo })
       .getOne();
   }
 
@@ -24,11 +24,15 @@ export class UsuariosService {
     const passwordHash = datos.password ? await bcrypt.hash(datos.password, 10) : undefined;
     const usuario = this.usuarios.create({
       nombre: datos.nombre,
-      correo: datos.correo,
+      correo: datos.correo?.trim().toLowerCase(),
       passwordHash,
       rol: datos.rol ?? 'local',
     });
     return this.usuarios.save(usuario);
+  }
+
+  async cambiarClave(id: string, password: string) {
+    await this.usuarios.update(id, { passwordHash: await bcrypt.hash(password, 10) });
   }
 
   async validarCredenciales(correo: string, password: string) {

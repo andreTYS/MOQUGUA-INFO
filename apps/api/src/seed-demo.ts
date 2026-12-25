@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
 import { TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
 import { AppModule } from './app.module.js';
 import { ProveedorEntity } from './proveedores/proveedor.entity.js';
@@ -33,6 +33,8 @@ const COORDENADAS: Record<string, [number, number]> = {
 const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
 const repo = app.get<Repository<ProveedorEntity>>(getRepositoryToken(ProveedorEntity));
 await repo.delete({ usuarioId: MARCA });
+// Incluye los de prueba a los que se les haya dado una cuenta.
+await repo.delete({ descripcion: Like('Negocio de ejemplo (no existe)%') });
 
 if (process.argv[2] === 'borrar') {
   console.log('Negocios de prueba eliminados.');

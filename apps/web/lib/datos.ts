@@ -14,6 +14,7 @@ export interface Ficha {
   metodosPagoAceptados?: string[];
   contacto?: { whatsapp?: string; telefono?: string };
   selloVerificado?: boolean;
+  galeriaUrls?: string[];
 }
 
 export interface Articulo {
@@ -67,3 +68,5 @@ export const subcategoria = (slug?: string | null) =>
   CATEGORIAS_PRINCIPALES.flatMap((c) => c.subcategorias.map((s) => ({ ...s, categoriaSlug: c.slug }))).find(
     (s) => s.slug === slug,
   );
+
+export const urlFoto = (nombre: string) => `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api'}/fotos/${nombre}`;

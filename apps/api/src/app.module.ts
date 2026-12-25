@@ -10,6 +10,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { ConsentimientosModule } from './consentimientos/consentimientos.module.js';
 import { HubCulturalModule } from './hub-cultural/hub-cultural.module.js';
 import { SolicitudesModule } from './solicitudes/solicitudes.module.js';
+import { CuentasModule } from './cuentas/cuentas.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { typeOrmConfig } from './config/typeorm.config.js';
@@ -26,6 +27,7 @@ import { typeOrmConfig } from './config/typeorm.config.js';
     HubCulturalModule,
     AuthModule,
     AdminModule,
+    CuentasModule,
     SolicitudesModule,
   ],
   controllers: [AppController],

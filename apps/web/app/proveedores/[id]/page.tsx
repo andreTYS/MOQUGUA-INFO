@@ -4,7 +4,7 @@ import { BotonWhatsapp } from '@/components/BotonWhatsapp';
 import { BadgeCheck, Navigation, Phone } from 'lucide-react';
 import { Resenas, type Resena } from '@/components/Resenas';
 import { Icono } from '@/components/Icono';
-import { METODOS_PAGO, categoria, distrito, pedir, provincia, subcategoria, type Ficha } from '@/lib/datos';
+import { METODOS_PAGO, categoria, distrito, pedir, provincia, subcategoria, urlFoto, type Ficha } from '@/lib/datos';
 
 export default async function FichaProveedorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -40,6 +40,14 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
               {p.selloVerificado && <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-olivo-600"><BadgeCheck className="h-4 w-4" aria-hidden="true" /> Proveedor verificado</p>}
             </div>
           </div>
+          {!!p.galeriaUrls?.length && (
+            <div className="-mx-6 mt-6 flex snap-x gap-3 overflow-x-auto px-6 md:mx-0 md:px-0">
+              {p.galeriaUrls.map((foto, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={foto} src={urlFoto(foto)} alt={`Foto ${i + 1} de ${p.razonSocialONombre}`} className="h-52 w-[85%] shrink-0 snap-center rounded-2xl object-cover sm:w-72" />
+              ))}
+            </div>
+          )}
           {p.descripcion && <p className="mt-6 leading-relaxed whitespace-pre-line">{p.descripcion}</p>}
           <dl className="mt-8 grid gap-5 border-t border-arena-200 pt-6 text-sm sm:grid-cols-2">
             <div><dt className="rotulo">Ubicación</dt><dd className="mt-1">{lugar}</dd></div>

@@ -6,6 +6,7 @@ const SECCIONES = [
   ['Para qué los usamos', 'Para publicar y moderar tu ficha en el directorio. Las comunicaciones comerciales solo se envían si marcaste esa opción por separado.'],
   ['Qué se publica', 'Los datos de la ficha aprobada son visibles para cualquier visitante, incluidos tus teléfonos de contacto.'],
   ['Pedidos de servicio', 'Si pides un servicio, guardamos tu nombre, WhatsApp y pedido y, con tu autorización, los enviamos a un máximo de 3 negocios para que te contacten. No se publican en el sitio.'],
+  ['Cuentas y fotos', 'Si creas una cuenta guardamos tu correo y tu clave cifrada. Las fotos que subas se publican en tu ficha; se les quita la ubicación y otros datos ocultos. Puedes borrarlas cuando quieras.'],
   ['Tus derechos', 'Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO, Ley N° 29733), así como retirar tu consentimiento, escribiendo a Moqueguasoft S.A.C.'],
 ];
 

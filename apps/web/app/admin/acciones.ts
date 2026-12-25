@@ -97,3 +97,24 @@ export async function borrarSolicitud(f: FormData) {
   await apiAdmin(`/admin/solicitudes/${texto(f, 'id')}`, { method: 'DELETE' });
   revalidatePath('/admin/solicitudes');
 }
+
+export async function borrarFotoAdmin(f: FormData) {
+  await apiAdmin(`/admin/proveedores/${texto(f, 'id')}/fotos/${encodeURIComponent(texto(f, 'foto'))}`, { method: 'DELETE' });
+  revalidatePath('/', 'layout');
+}
+
+export async function darAcceso(_previo: string, f: FormData): Promise<string> {
+  try {
+    const r = await apiAdmin<{ correo: string; clave: string | null }>(`/admin/proveedores/${texto(f, 'id')}/acceso`, {
+      method: 'POST',
+      body: JSON.stringify({ correo: texto(f, 'correo') }),
+    });
+    return r.clave
+      ? `Correo: ${r.correo} · Clave temporal: ${r.clave} (cópiala ahora, no se vuelve a mostrar)`
+      : `Negocio vinculado a la cuenta ${r.correo}. Entra con su clave de siempre.`;
+  } catch (error) {
+    // redirect() de Next funciona lanzando una excepción: se deja pasar.
+    if (error && typeof error === 'object' && 'digest' in error) throw error;
+    return 'No se pudo: revisa el correo (no puede ser una cuenta del equipo).';
+  }
+}

@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { apiAdmin } from '@/lib/admin';
 import { distrito, subcategoria, categoria, type Ficha } from '@/lib/datos';
-import { moderar } from '../../acciones';
+import { borrarFotoAdmin, moderar } from '../../acciones';
+import { urlFoto } from '@/lib/datos';
+import { DarAcceso } from './DarAcceso';
 
 type FichaAdmin = Ficha & { rucODni?: string; clicsWhatsapp: number; visitasPerfil: number };
 
@@ -30,6 +32,18 @@ export default async function NegociosPage({ searchParams }: { searchParams: Pro
                 <p className="mt-2 text-xs text-neutral-500">
                   WhatsApp: {p.contacto?.whatsapp ?? '—'} · Teléfono: {p.contacto?.telefono ?? '—'} · RUC/DNI: {p.rucODni ?? '—'} · {p.visitasPerfil} visitas · {p.clicsWhatsapp} clics
                 </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {p.galeriaUrls?.map((foto) => (
+                    <form key={foto} action={borrarFotoAdmin} className="text-center text-xs">
+                      <input type="hidden" name="id" value={p.id} />
+                      <input type="hidden" name="foto" value={foto} />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={urlFoto(foto)} alt="Foto del negocio" className="h-20 w-20 rounded-xl object-cover" />
+                      <button className="mt-1 font-semibold text-red-700">Quitar</button>
+                    </form>
+                  ))}
+                </div>
+                <DarAcceso id={p.id} />
               </div>
               <div className="flex flex-wrap items-start gap-2">
                 {estado !== 'aprobado' && <Accion id={p.id} estado="aprobado" texto={estado === 'pendiente' ? 'Aprobar' : 'Publicar'} principal />}

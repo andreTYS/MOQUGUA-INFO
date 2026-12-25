@@ -12,6 +12,8 @@ export function FormularioRegistro() {
   const [prov, setProv] = useState(TAXONOMIA_TERRITORIAL[0].slug);
   const [cat, setCat] = useState(CATEGORIAS_PRINCIPALES[0].slug);
   const [punto, setPunto] = useState<{ lat: number; lng: number }>();
+  const [conCuenta, setConCuenta] = useState(false);
+  const [aviso, setAviso] = useState('');
   const [estado, setEstado] = useState<'idle' | 'enviando' | 'ok' | 'error'>('idle');
   const distritos = TAXONOMIA_TERRITORIAL.find((p) => p.slug === prov)?.distritos ?? [];
   const subs = CATEGORIAS_PRINCIPALES.find((c) => c.slug === cat)?.subcategorias ?? [];
@@ -38,12 +40,17 @@ export function FormularioRegistro() {
           horariosAtencion: texto('horariosAtencion'),
           metodosPagoAceptados: f.getAll('pago'),
           contacto: { whatsapp: texto('whatsapp'), telefono: texto('telefono') },
+          correo: texto('correo'),
+          password: texto('password'),
           aceptaPrivacidad: f.get('privacidad') === 'on',
           aceptaMarketing: f.get('marketing') === 'on',
         }),
       });
+      setAviso(res.status === 409 ? 'Ese correo ya tiene una cuenta. Usa otro o ingresa en «Mi negocio».' : 'No se pudo registrar. Revisa los datos e inténtalo de nuevo.');
+      if (res.ok) setConCuenta(!!texto('correo'));
       setEstado(res.ok ? 'ok' : 'error');
     } catch {
+      setAviso('Sin conexión. Inténtalo de nuevo.');
       setEstado('error');
     }
   }
@@ -53,7 +60,7 @@ export function FormularioRegistro() {
       <div className="tarjeta mt-8 p-8 text-center">
         <p className="font-display text-2xl font-semibold text-olivo-600">¡Registro recibido!</p>
         <p className="mt-2 text-neutral-600">Tu negocio está en revisión y aparecerá en el directorio al aprobarse.</p>
-        <Link href="/directorio" className="boton mt-6">Ir al directorio</Link>
+        {conCuenta ? <Link href="/mi-negocio" className="boton mt-6">Ingresar y subir fotos</Link> : <Link href="/directorio" className="boton mt-6">Ir al directorio</Link>}
       </div>
     );
   }
@@ -114,13 +121,22 @@ export function FormularioRegistro() {
         </div>
       </fieldset>
 
+      <fieldset className="tarjeta space-y-4 p-6">
+        <legend className="rotulo px-1">Tu cuenta (opcional)</legend>
+        <p className="text-sm text-neutral-600">Créala para editar tu ficha y subir hasta 3 fotos.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo texto="Correo"><input name="correo" type="email" autoComplete="email" className="campo" /></Campo>
+          <Campo texto="Clave (8 o más)"><input name="password" type="password" minLength={8} autoComplete="new-password" className="campo" /></Campo>
+        </div>
+      </fieldset>
+
       <div className="space-y-2 text-sm">
         <label className="flex gap-2"><input type="checkbox" name="privacidad" required /> <span>Acepto la <Link href="/privacidad" target="_blank" className="font-semibold text-vino-700 underline">política de privacidad</Link> y la publicación de mis datos de contacto.</span></label>
         <label className="flex gap-2"><input type="checkbox" name="marketing" /> <span>Quiero recibir novedades y ofertas por WhatsApp (opcional).</span></label>
       </div>
 
       <button type="submit" disabled={estado === 'enviando'} className="boton w-full">{estado === 'enviando' ? 'Enviando...' : 'Registrar negocio gratis'}</button>
-      {estado === 'error' && <p className="text-sm text-red-700">No se pudo registrar. Revisa los datos e inténtalo de nuevo.</p>}
+      {estado === 'error' && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
     </form>
   );
 }

@@ -3,6 +3,9 @@ import {
   Equals,
   IsArray,
   IsBoolean,
+  IsEmail,
+  MaxLength,
+  MinLength,
   IsLatitude,
   IsLongitude,
   IsObject,
@@ -55,10 +58,6 @@ export class CrearProveedorDto {
   descripcion?: string;
 
   @IsOptional()
-  @IsArray()
-  galeriaUrls?: string[];
-
-  @IsOptional()
   @IsString()
   horariosAtencion?: string;
 
@@ -69,6 +68,17 @@ export class CrearProveedorDto {
   @IsOptional()
   @IsObject()
   contacto?: CanalContacto;
+
+  // Cuenta opcional para editar la ficha y subir fotos después.
+  @IsOptional()
+  @IsEmail()
+  correo?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(72)
+  password?: string;
 
   // Ley N° 29733: sin aceptar la política de privacidad no hay registro.
   @Equals(true, { message: 'Debes aceptar la política de privacidad' })

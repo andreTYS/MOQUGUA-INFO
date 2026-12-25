@@ -1,5 +1,7 @@
 import {
+  BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Get,
   Ip,
@@ -8,7 +10,6 @@ import {
   Patch,
   Post,
   Query,
-  Req,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -19,6 +20,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { ConsentimientosService } from '../consentimientos/consentimientos.service.js';
+import { UsuariosService } from '../usuarios/usuarios.service.js';
 import type { ProveedorEntity } from './proveedor.entity.js';
 
 // El RUC/DNI y la cuenta dueña son datos internos: no salen en el directorio público.
@@ -32,12 +34,19 @@ export class ProveedoresController {
   constructor(
     private readonly proveedores: ProveedoresService,
     private readonly consentimientos: ConsentimientosService,
+    private readonly usuarios: UsuariosService,
   ) {}
 
   // Registro gratuito de proveedor (Fase 1, PRD secc. 4.3).
   @Post()
   async crear(@Body() dto: CrearProveedorDto, @Ip() ip: string) {
-    const creado = await this.proveedores.crear(dto);
+    let cuentaId: string | undefined;
+    if (dto.correo || dto.password) {
+      if (!dto.correo || !dto.password) throw new BadRequestException('Para crear la cuenta faltan el correo o la clave');
+      if (await this.usuarios.findByCorreo(dto.correo)) throw new ConflictException('Ese correo ya tiene una cuenta');
+      cuentaId = (await this.usuarios.crear({ correo: dto.correo, password: dto.password, rol: 'proveedor' })).id;
+    }
+    const creado = await this.proveedores.crear(dto, cuentaId);
     const usuarioId = `proveedor:${creado.id}`;
     await this.consentimientos.registrar({ usuarioId, tipoDocumento: 'politica_de_privacidad', aceptado: true, ip });
     await this.consentimientos.registrar({
@@ -89,11 +98,5 @@ export class ProveedoresController {
   @Post(':id/clic-whatsapp')
   registrarClicWhatsapp(@Param('id') id: string) {
     return this.proveedores.registrarClicWhatsapp(id);
-  }
-
-  @Patch(':id')
-  @UseGuards(JwtAuthGuard)
-  actualizar(@Param('id') id: string, @Body() cambios: Partial<CrearProveedorDto>, @Req() req: any) {
-    return this.proveedores.actualizarPropio(id, req.user.userId, cambios);
   }
 }

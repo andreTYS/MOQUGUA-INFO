@@ -1,0 +1,86 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { METODOS_PAGO, distrito, urlFoto, type Ficha } from '@/lib/datos';
+import { apiNegocio } from '@/lib/negocio';
+import { borrarFoto, cambiarClave, guardar, salir } from './acciones';
+import { SubirFoto } from './SubirFoto';
+
+export const metadata: Metadata = { title: 'Mi negocio', robots: { index: false } };
+
+type Mio = Ficha & { estadoModeracion: string; visitasPerfil: number; clicsWhatsapp: number; galeriaUrls: string[] };
+
+const AVISOS: Record<string, string> = {
+  guardado: 'Cambios guardados.',
+  foto: 'Foto agregada.',
+  borrada: 'Foto eliminada.',
+  clave: 'Clave cambiada.',
+  error: 'No se pudo completar. Revisa los datos.',
+};
+const ESTADOS: Record<string, string> = { pendiente: 'En revisión', aprobado: 'Publicado', rechazado: 'Rechazado', suspendido: 'Suspendido' };
+
+export default async function MiNegocioPage({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
+  const { aviso } = await searchParams;
+  const res = await apiNegocio('/mi-negocio');
+  if (!res.ok) throw new Error(`Error ${res.status}`);
+  const negocios = (await res.json()) as Mio[];
+
+  return (
+    <main className="contenedor max-w-2xl py-8">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold text-vino-900">Mi negocio</h1>
+        <form action={salir}><button className="text-sm font-semibold text-neutral-500">Cerrar sesión</button></form>
+      </div>
+      {aviso && AVISOS[aviso] && <p role="status" className="mt-4 rounded-xl bg-arena-100 p-3 text-sm">{AVISOS[aviso]}</p>}
+      {negocios.length === 0 && <p className="mt-6 text-neutral-600">Tu cuenta todavía no tiene negocios.</p>}
+
+      {negocios.map((n) => (
+        <section key={n.id} className="tarjeta mt-6 p-5 md:p-7">
+          <p className="rotulo">{ESTADOS[n.estadoModeracion]} · {distrito(n.distritoSlug)?.nombre}</p>
+          <h2 className="mt-1 text-xl font-semibold">{n.razonSocialONombre}</h2>
+          <p className="mt-1 text-sm text-neutral-600">{n.visitasPerfil} visitas · {n.clicsWhatsapp} clics a WhatsApp</p>
+          {n.estadoModeracion === 'aprobado' && <Link href={`/proveedores/${n.id}`} className="text-sm font-semibold text-vino-700">Ver mi ficha pública →</Link>}
+
+          <h3 className="mt-5 text-sm font-semibold">Fotos ({n.galeriaUrls.length} de 3)</h3>
+          <div className="mt-2 flex flex-wrap items-start gap-3">
+            {n.galeriaUrls.map((foto) => (
+              <form key={foto} action={borrarFoto} className="text-center text-xs">
+                <input type="hidden" name="id" value={n.id} />
+                <input type="hidden" name="foto" value={foto} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={urlFoto(foto)} alt="Foto de tu negocio" className="h-24 w-24 rounded-xl object-cover" />
+                <button className="mt-1 font-semibold text-red-700">Eliminar</button>
+              </form>
+            ))}
+            {n.galeriaUrls.length < 3 && <SubirFoto id={n.id} />}
+          </div>
+
+          <form action={guardar} className="mt-6 space-y-3 border-t border-arena-200 pt-5">
+            <input type="hidden" name="id" value={n.id} />
+            <label className="block text-sm font-medium">Descripción<textarea name="descripcion" rows={4} maxLength={800} defaultValue={n.descripcion ?? ''} className="campo mt-1" /></label>
+            <label className="block text-sm font-medium">Horario<input name="horariosAtencion" maxLength={120} defaultValue={n.horariosAtencion ?? ''} className="campo mt-1" /></label>
+            <label className="block text-sm font-medium">Dirección o referencia<input name="direccionReferencial" maxLength={160} defaultValue={n.direccionReferencial ?? ''} className="campo mt-1" /></label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm font-medium">WhatsApp<input name="whatsapp" type="tel" defaultValue={n.contacto?.whatsapp ?? ''} className="campo mt-1" /></label>
+              <label className="block text-sm font-medium">Teléfono<input name="telefono" type="tel" defaultValue={n.contacto?.telefono ?? ''} className="campo mt-1" /></label>
+            </div>
+            <div className="flex flex-wrap gap-4 text-sm">
+              {Object.entries(METODOS_PAGO).map(([k, v]) => (
+                <label key={k} className="flex items-center gap-1.5"><input type="checkbox" name="pago" value={k} defaultChecked={n.metodosPagoAceptados?.includes(k)} /> {v}</label>
+              ))}
+            </div>
+            <button className="boton w-full">Guardar cambios</button>
+          </form>
+        </section>
+      ))}
+
+      <details className="tarjeta mt-6 p-5">
+        <summary className="cursor-pointer text-sm font-semibold">Cambiar mi clave</summary>
+        <form action={cambiarClave} className="mt-4 space-y-3">
+          <input name="actual" type="password" required placeholder="Clave actual" aria-label="Clave actual" autoComplete="current-password" className="campo" />
+          <input name="nueva" type="password" required minLength={8} placeholder="Clave nueva (8 o más)" aria-label="Clave nueva" autoComplete="new-password" className="campo" />
+          <button className="boton-suave">Cambiar</button>
+        </form>
+      </details>
+    </main>
+  );
+}

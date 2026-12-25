@@ -37,6 +37,7 @@ services:
       PGDATABASE: ${DB_NAME:-moqugua_info}
     volumes:
       - ./backups:/backups
+      - fotos:/fotos:ro
       - ./infra/backup/respaldo.sh:/respaldo.sh:ro
     entrypoint: ['sh', '/respaldo.sh']
 
@@ -55,6 +56,7 @@ services:
       moqugua-db:
         condition: service_healthy
     environment:
+      FOTOS_DIR: /data/fotos
       DB_HOST: moqugua-db
       DB_PORT: 5432
       DB_USER: ${DB_USER:-moqugua}
@@ -64,6 +66,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       OPENWEATHERMAP_API_KEY: ${OPENWEATHERMAP_API_KEY}
       CORS_ORIGIN: ${CORS_ORIGIN:-https://${DOMINIO:-moquegua.info}}
+    volumes:
+      - fotos:/data/fotos
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK:-traefik-network}
@@ -102,6 +106,7 @@ services:
 volumes:
   db_data:
   redis_data:
+  fotos:
 
 networks:
   # Red externa ya creada por tu stack de Traefik en el VPS Hostinger.

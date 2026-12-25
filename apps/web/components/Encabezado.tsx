@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Plus, Siren } from 'lucide-react';
+import { CircleUserRound, Plus, Siren } from 'lucide-react';
 
 const ENLACES = [
   { href: '/directorio', texto: 'Directorio' },
@@ -40,6 +40,7 @@ export function Encabezado() {
             <Siren className="h-4 w-4" aria-hidden="true" /> Emergencias
           </Link>
           <Link href="/registro-proveedor" className="boton hidden !py-2.5 md:inline-flex"><Plus className="h-4 w-4" aria-hidden="true" /> Registra tu negocio</Link>
+          <Link href="/mi-negocio" aria-label="Mi negocio" className="rounded-full p-2 text-vino-700 hover:bg-arena-100"><CircleUserRound className="h-5 w-5" aria-hidden="true" /></Link>
           <Link href="/#provincias" className="rounded-full bg-arena-100 px-3 py-1.5 text-xs font-semibold text-vino-700 md:hidden">Distritos</Link>
         </div>
       </div>

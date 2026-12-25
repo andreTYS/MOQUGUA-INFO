@@ -58,8 +58,8 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 2. **Reemplazar los teléfonos de emergencia placeholder** en `src/seed.ts` por los reales.
 3. **Migraciones de TypeORM**: la inicial ya existe en `apps/api/src/migrations` y se aplica al arrancar cuando `DB_SYNCHRONIZE` no es `true`. Toda entidad nueva o cambiada necesita su migración (ver README).
 4. **Mover el caché de clima a Redis** (ya está el contenedor levantado en `docker-compose.yml`, solo falta cablear `ioredis`/`cache-manager`).
-5. **Autenticación de proveedores**: hoy el registro (`POST /proveedores`) no requiere login; falta decidir si el proveedor se registra con cuenta desde el inicio o se vincula después (afecta `PATCH /proveedores/:id`, que sí exige ser el dueño).
-6. **Subida de imágenes** (galería de fichas) — el PRD pide S3/Cloudflare R2 + CDN; no implementado aún, los campos (`galeriaUrls`) ya existen como array de URLs.
+5. **Cuentas de negocios** (hecho): cuenta opcional al registrar, o acceso creado por el equipo en `/admin/negocios` ("Dar acceso al dueño"). El dueño entra a `/mi-negocio` y edita descripción, horario, dirección, pagos y contacto; nombre, categoría, estado y sello solo los cambia el equipo. Falta: recuperar clave por correo, editar ubicación en el mapa, y que un cambio de clave cierre las sesiones abiertas.
+6. **Fotos** (hecho en local): máx. 3 por ficha, recodificadas con `sharp` a WebP sin metadatos, en el volumen `fotos` y servidas por `/api/fotos/:nombre`; entran en la copia diaria. El PRD pide S3/R2 + CDN para más adelante.
 7. **Definir en `.env` del VPS los nombres reales de Traefik** (`TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERTRESOLVER`).
 9. **Panel admin** en `/admin` (moderación, artículos, emergencias). Falta: auditoría de acciones, 2FA, solicitudes ARCO y gestión de usuarios.
 8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
@@ -68,7 +68,7 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 
 **Pedidos de servicio:** `/solicitar` (público, sin cuenta) y `/admin/solicitudes` (el equipo reenvía por WhatsApp a hasta 3 negocios). Versión simple de "cotización rápida" del PRD; no hay envío automático ni tablero público.
 
-**Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: cuentas de usuario y proveedor, fotos, pagos, ruleta/puntos/cupones, asistente IA, bilingüe, cotizaciones, notificaciones.
+**Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: cuentas de turistas/residentes, pagos, ruleta/puntos/cupones, asistente IA, bilingüe, cotizaciones, notificaciones.
 
 ## Comandos útiles
 

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProveedorEntity } from './proveedor.entity.js';
@@ -21,7 +21,7 @@ export class ProveedoresService {
       distritoSlug: dto.distritoSlug,
       direccionReferencial: dto.direccionReferencial,
       descripcion: dto.descripcion,
-      galeriaUrls: dto.galeriaUrls ?? [],
+      galeriaUrls: [],
       horariosAtencion: dto.horariosAtencion,
       metodosPagoAceptados: dto.metodosPagoAceptados ?? [],
       contacto: dto.contacto ?? {},
@@ -121,15 +121,6 @@ export class ProveedoresService {
   async moderar(id: string, aprobar: boolean) {
     const proveedor = await this.buscarPorId(id);
     proveedor.estadoModeracion = aprobar ? 'aprobado' : 'rechazado';
-    return this.repo.save(proveedor);
-  }
-
-  async actualizarPropio(id: string, usuarioId: string, cambios: Partial<CrearProveedorDto>) {
-    const proveedor = await this.buscarPorId(id);
-    if (proveedor.usuarioId !== usuarioId) {
-      throw new ForbiddenException('No puedes editar un proveedor que no te pertenece');
-    }
-    Object.assign(proveedor, cambios);
     return this.repo.save(proveedor);
   }
 }
