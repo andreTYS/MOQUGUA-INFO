@@ -1,3 +1,4 @@
+import type { Horario, Servicio } from '@moqugua/shared';
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
 import { apiFetch } from './api';
 
@@ -15,6 +16,8 @@ export interface Ficha {
   contacto?: { whatsapp?: string; telefono?: string };
   selloVerificado?: boolean;
   galeriaUrls?: string[];
+  horario?: Horario | null;
+  servicios?: Servicio[];
 }
 
 export interface Articulo {

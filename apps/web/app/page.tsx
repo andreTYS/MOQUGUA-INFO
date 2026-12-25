@@ -1,3 +1,4 @@
+import { Clima } from '@/components/Clima';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { cookies } from 'next/headers';
@@ -118,6 +119,8 @@ export default async function HomePage() {
           </Link>
         ))}
       </nav>
+
+      <section className="contenedor empty:hidden"><Clima lugares={[['moquegua', 'Moquegua'], ['ilo', 'Ilo'], ['omate', 'Omate']]} /></section>
 
       {turista ? <>{rutas}{categorias}</> : categorias}
 

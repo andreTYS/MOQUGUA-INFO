@@ -18,6 +18,12 @@ export class UsuarioEntity extends BaseEntity {
   @Column({ name: 'password_hash', nullable: true, select: false })
   passwordHash?: string;
 
+  @Column({ name: 'totp_secreto', type: 'varchar', nullable: true, select: false })
+  totpSecreto?: string | null;
+
+  @Column({ name: 'totp_activo', default: false })
+  totpActivo!: boolean;
+
   @Column({ name: 'distrito_residencia_slug', nullable: true })
   distritoResidenciaSlug?: string;
 

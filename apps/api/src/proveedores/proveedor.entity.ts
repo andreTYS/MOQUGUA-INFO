@@ -3,7 +3,9 @@ import { BaseEntity } from '../common/base.entity.js';
 import type {
   CanalContacto,
   EstadoModeracion,
+  Horario,
   MetodoPago,
+  Servicio,
   PlanProveedor,
 } from '@moqugua/shared';
 
@@ -54,6 +56,12 @@ export class ProveedorEntity extends BaseEntity {
 
   @Column('jsonb', { default: {} })
   contacto!: CanalContacto;
+
+  @Column('jsonb', { nullable: true })
+  horario?: Horario | null;
+
+  @Column('jsonb', { default: [] })
+  servicios!: Servicio[];
 
   @Column({ default: 'basico' })
   plan!: PlanProveedor;

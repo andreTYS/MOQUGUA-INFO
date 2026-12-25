@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Brackets, Repository } from 'typeorm';
+import { ahoraEnPeru, normalizar, subcategoriasDeBusqueda } from '@moqugua/shared';
 import { ProveedorEntity } from './proveedor.entity.js';
 import { CrearProveedorDto } from './dto/crear-proveedor.dto.js';
 import { BuscarProveedoresDto } from './dto/buscar-proveedores.dto.js';
@@ -23,6 +24,7 @@ export class ProveedoresService {
       descripcion: dto.descripcion,
       galeriaUrls: [],
       horariosAtencion: dto.horariosAtencion,
+      horario: dto.horario,
       metodosPagoAceptados: dto.metodosPagoAceptados ?? [],
       contacto: dto.contacto ?? {},
       usuarioId,
@@ -56,12 +58,36 @@ export class ProveedoresService {
       .where('p.estadoModeracion = :estado', { estado: 'aprobado' });
 
     if (filtros.q) {
-      qb.andWhere('(p.razonSocialONombre ILIKE :q OR p.descripcion ILIKE :q)', { q: `%${filtros.q}%` });
+      // Sin tildes ni mayúsculas; además, por el tipo de servicio aunque venga con errores.
+      const plano = (columna: string) => `translate(lower(coalesce(${columna}, '')), 'áéíóúüñ', 'aeiouun')`;
+      const texto = `%${normalizar(filtros.q).replace(/[\\%_]/g, '\\$&')}%`;
+      const tipos = subcategoriasDeBusqueda(filtros.q);
+      qb.andWhere(
+        new Brackets((o) => {
+          o.where(`${plano('p.razonSocialONombre')} LIKE :texto`, { texto })
+            .orWhere(`${plano('p.descripcion')} LIKE :texto`)
+            .orWhere(`${plano('p.servicios::text')} LIKE :texto`);
+          if (tipos.length) o.orWhere('p.subcategoriaSlug IN (:...tipos)', { tipos });
+        }),
+      );
     }
     if (filtros.provinciaSlug) qb.andWhere('p.provinciaSlug = :prov', { prov: filtros.provinciaSlug });
     if (filtros.distritoSlug) qb.andWhere('p.distritoSlug = :dist', { dist: filtros.distritoSlug });
     if (filtros.categoriaSlug) qb.andWhere('p.categoriaSlug = :cat', { cat: filtros.categoriaSlug });
     if (filtros.subcategoriaSlug) qb.andWhere('p.subcategoriaSlug = :sub', { sub: filtros.subcategoriaSlug });
+
+    if (filtros.abierto === 'true') {
+      const { dia, ayer, hora } = ahoraEnPeru();
+      const incluye = (d: string) => `p.horario->'dias' @> to_jsonb(CAST(:${d} AS int))`;
+      const abre = `p.horario->>'abre'`;
+      const cierra = `p.horario->>'cierra'`;
+      qb.andWhere(
+        `(p.horario->>'veinticuatro' = 'true'
+          OR (${abre} < ${cierra} AND ${incluye('dia')} AND ${abre} <= :hora AND :hora < ${cierra})
+          OR (${abre} >= ${cierra} AND ((${incluye('dia')} AND ${abre} <= :hora) OR (${incluye('ayer')} AND :hora < ${cierra}))))`,
+        { dia, ayer, hora },
+      );
+    }
 
     if (filtros.lat != null && filtros.lng != null) {
       const radioMetros = (filtros.radioKm ?? 10) * 1000;

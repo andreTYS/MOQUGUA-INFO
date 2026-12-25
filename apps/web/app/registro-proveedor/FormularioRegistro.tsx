@@ -1,5 +1,7 @@
 'use client';
 
+import { CamposHorario } from '@/components/CamposHorario';
+import { leerHorario } from '@/lib/horario';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Check, LocateFixed } from 'lucide-react';
@@ -38,6 +40,7 @@ export function FormularioRegistro() {
           coordenadas: punto,
           descripcion: texto('descripcion'),
           horariosAtencion: texto('horariosAtencion'),
+          horario: leerHorario(f) ?? undefined,
           metodosPagoAceptados: f.getAll('pago'),
           contacto: { whatsapp: texto('whatsapp'), telefono: texto('telefono') },
           correo: texto('correo'),
@@ -84,7 +87,8 @@ export function FormularioRegistro() {
           </Campo>
         </div>
         <Campo texto="Descripción"><textarea name="descripcion" rows={3} className="campo" placeholder="Qué ofreces y qué te distingue" /></Campo>
-        <Campo texto="Horario de atención"><input name="horariosAtencion" className="campo" placeholder="Lun a sáb, 8:00 a 18:00" /></Campo>
+        <CamposHorario />
+        <Campo texto="Nota sobre el horario (opcional)"><input name="horariosAtencion" className="campo" placeholder="Feriados previa cita" /></Campo>
         <div>
           <span className="text-sm font-medium">Medios de pago</span>
           <div className="mt-2 flex flex-wrap gap-4 text-sm">

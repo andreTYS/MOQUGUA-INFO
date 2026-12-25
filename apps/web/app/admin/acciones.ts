@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
+import QRCode from 'qrcode';
 import { redirect } from 'next/navigation';
 import { COOKIE_ADMIN, apiAdmin } from '@/lib/admin';
 
@@ -12,7 +13,7 @@ export async function ingresar(f: FormData) {
   const res = await fetch(`${API_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ correo: texto(f, 'correo'), password: String(f.get('password') ?? '') }),
+    body: JSON.stringify({ correo: texto(f, 'correo'), password: String(f.get('password') ?? ''), codigo: texto(f, 'codigo') }),
   });
   if (!res.ok) redirect(`/admin/ingresar?error=${res.status === 429 ? 'bloqueado' : 'datos'}`);
   const { accessToken } = (await res.json()) as { accessToken: string };
@@ -117,4 +118,25 @@ export async function darAcceso(_previo: string, f: FormData): Promise<string> {
     if (error && typeof error === 'object' && 'digest' in error) throw error;
     return 'No se pudo: revisa el correo (no puede ser una cuenta del equipo).';
   }
+}
+
+export async function atender(f: FormData) {
+  await apiAdmin(`/admin/${texto(f, 'tipo') === 'arco' ? 'arco' : 'reportes'}/${texto(f, 'id')}`, { method: 'PATCH' });
+  revalidatePath('/admin/datos');
+}
+
+export async function iniciar2fa(): Promise<{ secreto: string; qr: string } | null> {
+  const { secreto, uri } = await apiAdmin<{ secreto: string; uri: string }>('/auth/2fa/iniciar', { method: 'POST' });
+  return { secreto, qr: await QRCode.toDataURL(uri, { width: 416, margin: 1 }) };
+}
+
+export async function cambiar2fa(f: FormData) {
+  let mal = false;
+  try {
+    await apiAdmin(`/auth/2fa/${f.get('activar') ? 'activar' : 'desactivar'}`, { method: 'POST', body: JSON.stringify({ codigo: texto(f, 'codigo') }) });
+  } catch (error) {
+    if (error && typeof error === 'object' && 'digest' in error) throw error;
+    mal = true;
+  }
+  redirect(`/admin/seguridad${mal ? '?error=1' : ''}`);
 }

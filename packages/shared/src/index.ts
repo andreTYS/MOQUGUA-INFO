@@ -5,3 +5,5 @@ export * from './territorial.ts';
 export * from './proveedor.ts';
 export * from './categorias.ts';
 export * from './usuario.ts';
+export * from './horario.ts';
+export * from './busqueda.ts';

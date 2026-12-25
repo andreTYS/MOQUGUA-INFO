@@ -9,7 +9,7 @@ import { PAGINA_VACIA, categoria, distrito, pedir, provincia, subcategoria, type
 
 export const metadata = { title: 'Directorio — moquegua.info' };
 
-const CLAVES = ['q', 'provinciaSlug', 'distritoSlug', 'categoriaSlug', 'subcategoriaSlug', 'lat', 'lng', 'pagina'] as const;
+const CLAVES = ['q', 'provinciaSlug', 'distritoSlug', 'categoriaSlug', 'subcategoriaSlug', 'lat', 'lng', 'abierto', 'pagina'] as const;
 
 interface Props {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

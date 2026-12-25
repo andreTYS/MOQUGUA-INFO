@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { leerHorario } from '@/lib/horario';
 import { API_NEGOCIO as API, COOKIE_NEGOCIO, apiNegocio } from '@/lib/negocio';
 
 const texto = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -43,6 +44,11 @@ export async function guardar(f: FormData) {
     body: JSON.stringify({
       descripcion: texto(f, 'descripcion'),
       horariosAtencion: texto(f, 'horariosAtencion'),
+      horario: leerHorario(f),
+      servicios: f
+        .getAll('servicio')
+        .map((nombre, i) => ({ nombre: String(nombre).trim(), precio: String(f.getAll('precio')[i] ?? '').trim() || undefined }))
+        .filter((s) => s.nombre),
       direccionReferencial: texto(f, 'direccionReferencial'),
       metodosPagoAceptados: f.getAll('pago'),
       whatsapp: texto(f, 'whatsapp'),

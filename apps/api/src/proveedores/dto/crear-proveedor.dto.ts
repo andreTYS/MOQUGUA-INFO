@@ -15,6 +15,8 @@ import {
 } from 'class-validator';
 import type { CanalContacto, MetodoPago } from '@moqugua/shared';
 
+import { HorarioDto } from './horario.dto.js';
+
 class CoordenadasDto {
   @IsLatitude()
   lat!: number;
@@ -60,6 +62,11 @@ export class CrearProveedorDto {
   @IsOptional()
   @IsString()
   horariosAtencion?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => HorarioDto)
+  horario?: HorarioDto;
 
   @IsOptional()
   @IsArray()

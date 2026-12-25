@@ -61,7 +61,7 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 5. **Cuentas de negocios** (hecho): cuenta opcional al registrar, o acceso creado por el equipo en `/admin/negocios` ("Dar acceso al dueño"). El dueño entra a `/mi-negocio` y edita descripción, horario, dirección, pagos y contacto; nombre, categoría, estado y sello solo los cambia el equipo. Falta: recuperar clave por correo, editar ubicación en el mapa, y que un cambio de clave cierre las sesiones abiertas.
 6. **Fotos** (hecho en local): máx. 3 por ficha, recodificadas con `sharp` a WebP sin metadatos, en el volumen `fotos` y servidas por `/api/fotos/:nombre`; entran en la copia diaria. El PRD pide S3/R2 + CDN para más adelante.
 7. **Definir en `.env` del VPS los nombres reales de Traefik** (`TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERTRESOLVER`).
-9. **Panel admin** en `/admin` (moderación, artículos, emergencias). Falta: auditoría de acciones, 2FA, solicitudes ARCO y gestión de usuarios.
+9. **Panel admin** en `/admin` (moderación, artículos, emergencias). Falta: auditoría de acciones y gestión de usuarios.
 8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
 10. **Despliegue**: el que está en uso es manual en el VPS (`git pull && docker compose up -d --build`, sitio de prueba `info.moqueguasoft.com`). `.github/workflows/deploy.yml` + `docker-compose.prod.yml` (GHCR + Docker Manager de Hostinger) quedaron en modo **solo manual** (`workflow_dispatch`): antes de usarlos hay que ponerlos al día (nombres de servicios, rutas `/api`, `API_URL_INTERNAL`, copias de seguridad) porque chocan con el despliegue manual.
 11. **Copias de seguridad**: servicio `moqugua-backup` (diaria, en `./backups`, 14 días); restaurar con `infra/backup/restaurar.sh`. Falta guardar una copia fuera del VPS.
@@ -69,6 +69,8 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 **Pedidos de servicio:** `/solicitar` (público, sin cuenta) y `/admin/solicitudes` (el equipo reenvía por WhatsApp a hasta 3 negocios). Versión simple de "cotización rápida" del PRD; no hay envío automático ni tablero público.
 
 **Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: cuentas de turistas/residentes, pagos, ruleta/puntos/cupones, asistente IA, bilingüe, cotizaciones, notificaciones.
+
+**Fase 1 completada en código:** clima (`components/Clima.tsx`, solo aparece con `OPENWEATHERMAP_API_KEY`), búsqueda con sinónimos y errores (`packages/shared/src/busqueda.ts`), "Abierto ahora" (horario estructurado, hora de Perú), servicios con precios, reportes de datos y solicitudes ARCO (`apps/api/src/atencion/`, `/mis-datos`, `/admin/datos`), y 2FA TOTP para el equipo (`/admin/seguridad`; si se pierde el celular: `node dist/desactivar-2fa.js <correo>` dentro del contenedor de la API). Migración `Fase1`.
 
 ## Comandos útiles
 

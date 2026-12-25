@@ -1,5 +1,15 @@
-import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { HorarioDto } from '../proveedores/dto/horario.dto.js';
 import type { MetodoPago } from '@moqugua/shared';
+
+export class ServicioDto {
+  @IsString() @MinLength(1) @MaxLength(60)
+  nombre!: string;
+
+  @IsOptional() @IsString() @MaxLength(20)
+  precio?: string;
+}
 
 // Lo único que el dueño puede cambiar. Nombre, categoría, estado y sello no.
 export class EditarNegocioDto {
@@ -8,6 +18,12 @@ export class EditarNegocioDto {
 
   @IsOptional() @IsString() @MaxLength(120)
   horariosAtencion?: string;
+
+  @IsOptional() @ValidateNested() @Type(() => HorarioDto)
+  horario?: HorarioDto | null;
+
+  @IsOptional() @IsArray() @ArrayMaxSize(15) @ValidateNested({ each: true }) @Type(() => ServicioDto)
+  servicios?: ServicioDto[];
 
   @IsOptional() @IsString() @MaxLength(160)
   direccionReferencial?: string;

@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
 import { BadgeCheck, Navigation, Phone } from 'lucide-react';
 import { Resenas, type Resena } from '@/components/Resenas';
+import { EstadoHorario } from '@/components/EstadoHorario';
+import { ReportarDato } from '@/components/ReportarDato';
+import { textoHorario } from '@/lib/horario';
 import { Icono } from '@/components/Icono';
 import { METODOS_PAGO, categoria, distrito, pedir, provincia, subcategoria, urlFoto, type Ficha } from '@/lib/datos';
 
@@ -35,6 +38,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
           <div className="flex items-start gap-4">
             <span className="flex h-14 w-14 shrink-0 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
             <div>
+              <EstadoHorario horario={p.horario} />
               <h1 className="text-2xl font-semibold text-vino-900 md:text-3xl">{p.razonSocialONombre}</h1>
               <p className="mt-1 text-sm font-medium text-sol-500">{subcategoria(p.subcategoriaSlug)?.nombre ?? categoria(p.categoriaSlug)?.nombre}</p>
               {p.selloVerificado && <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-olivo-600"><BadgeCheck className="h-4 w-4" aria-hidden="true" /> Proveedor verificado</p>}
@@ -49,9 +53,19 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
             </div>
           )}
           {p.descripcion && <p className="mt-6 leading-relaxed whitespace-pre-line">{p.descripcion}</p>}
+          {!!p.servicios?.length && (
+            <section className="mt-6">
+              <h2 className="rotulo">Servicios y precios</h2>
+              <ul className="mt-2 divide-y divide-arena-200 text-sm">
+                {p.servicios.map((s, i) => (
+                  <li key={i} className="flex justify-between gap-4 py-2"><span>{s.nombre}</span><span className="shrink-0 font-semibold">{s.precio}</span></li>
+                ))}
+              </ul>
+            </section>
+          )}
           <dl className="mt-8 grid gap-5 border-t border-arena-200 pt-6 text-sm sm:grid-cols-2">
             <div><dt className="rotulo">Ubicación</dt><dd className="mt-1">{lugar}</dd></div>
-            {p.horariosAtencion && <div><dt className="rotulo">Horario</dt><dd className="mt-1">{p.horariosAtencion}</dd></div>}
+            {(p.horario || p.horariosAtencion) && <div><dt className="rotulo">Horario</dt><dd className="mt-1">{p.horario && <span className="block">{textoHorario(p.horario)}</span>}{p.horariosAtencion}</dd></div>}
             {!!p.metodosPagoAceptados?.length && <div><dt className="rotulo">Medios de pago</dt><dd className="mt-1">{p.metodosPagoAceptados.map((m) => METODOS_PAGO[m] ?? m).join(' · ')}</dd></div>}
           </dl>
         </article>
@@ -63,6 +77,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
           <p className="pt-2 text-xs text-neutral-500">El acuerdo y el pago se hacen directamente con el proveedor.</p>
         </aside>
       </div>
+      <ReportarDato proveedorId={p.id} />
       <Resenas proveedorId={p.id} lista={resenas} />
     </main>
   );

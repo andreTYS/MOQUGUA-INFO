@@ -34,6 +34,7 @@ export function FiltrosDirectorio({ filtros }: { filtros: Filtros }) {
           {subs.map((s) => <option key={s.slug} value={s.slug}>{s.nombre}</option>)}
         </select>
       )}
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="abierto" value="true" defaultChecked={filtros.abierto === 'true'} /> Abierto ahora</label>
       <button type="submit" className="boton w-full">Aplicar filtros</button>
     </form>
   );

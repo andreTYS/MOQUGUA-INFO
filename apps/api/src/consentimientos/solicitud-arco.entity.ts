@@ -13,6 +13,15 @@ export class SolicitudArcoEntity extends BaseEntity {
   @Column()
   tipo!: SolicitudArco;
 
+  @Column({ nullable: true })
+  nombre?: string;
+
+  @Column({ nullable: true })
+  contacto?: string;
+
+  @Column('text', { nullable: true })
+  detalle?: string;
+
   @Column({ default: 'pendiente' })
   estado!: 'pendiente' | 'atendida';
 

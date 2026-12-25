@@ -11,7 +11,7 @@ export class UsuariosService {
   findByCorreo(correo: string) {
     return this.usuarios
       .createQueryBuilder('u')
-      .addSelect('u.passwordHash')
+      .addSelect(['u.passwordHash', 'u.totpSecreto'])
       .where('LOWER(u.correo) = LOWER(:correo)', { correo })
       .getOne();
   }
@@ -29,6 +29,10 @@ export class UsuariosService {
       rol: datos.rol ?? 'local',
     });
     return this.usuarios.save(usuario);
+  }
+
+  async guardarTotp(id: string, totpSecreto: string | null, totpActivo: boolean) {
+    await this.usuarios.update(id, { totpSecreto, totpActivo });
   }
 
   async cambiarClave(id: string, password: string) {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Clima } from '@/components/Clima';
 import { TarjetaProveedor } from '@/components/TarjetaProveedor';
 import { PAGINA_VACIA, TIPOS_ARTICULO, pedir, provincia, type Articulo, type Pagina } from '@/lib/datos';
 
@@ -49,6 +50,7 @@ export default async function DistritoPage({ params }: Props) {
         </div>
       </section>
       <div className="contenedor space-y-14 pt-12">
+        <Clima lugares={[[dist.slug, dist.nombre]]} />
         <section>
           <h2 className="text-2xl font-semibold text-vino-900">Negocios y servicios</h2>
           {negocios.items.length > 0 ? (

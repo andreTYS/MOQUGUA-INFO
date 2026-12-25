@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { METODOS_PAGO, distrito, urlFoto, type Ficha } from '@/lib/datos';
 import { apiNegocio } from '@/lib/negocio';
 import { borrarFoto, cambiarClave, guardar, salir } from './acciones';
+import { CamposHorario } from '@/components/CamposHorario';
 import { SubirFoto } from './SubirFoto';
 
 export const metadata: Metadata = { title: 'Mi negocio', robots: { index: false } };
@@ -57,7 +58,17 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
           <form action={guardar} className="mt-6 space-y-3 border-t border-arena-200 pt-5">
             <input type="hidden" name="id" value={n.id} />
             <label className="block text-sm font-medium">Descripción<textarea name="descripcion" rows={4} maxLength={800} defaultValue={n.descripcion ?? ''} className="campo mt-1" /></label>
-            <label className="block text-sm font-medium">Horario<input name="horariosAtencion" maxLength={120} defaultValue={n.horariosAtencion ?? ''} className="campo mt-1" /></label>
+            <CamposHorario horario={n.horario} />
+            <label className="block text-sm font-medium">Nota sobre el horario<input name="horariosAtencion" maxLength={120} defaultValue={n.horariosAtencion ?? ''} className="campo mt-1" /></label>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Servicios y precios (deja vacío para quitar)</legend>
+              {[...(n.servicios ?? []), {}, {}, {}].slice(0, 15).map((s: { nombre?: string; precio?: string }, i) => (
+                <div key={`${i}-${s.nombre ?? ''}`} className="flex gap-2">
+                  <input name="servicio" maxLength={60} defaultValue={s.nombre} placeholder="Servicio" aria-label="Servicio" className="campo min-w-0 flex-1" />
+                  <input name="precio" maxLength={20} defaultValue={s.precio} placeholder="S/" aria-label="Precio" className="campo !w-24" />
+                </div>
+              ))}
+            </fieldset>
             <label className="block text-sm font-medium">Dirección o referencia<input name="direccionReferencial" maxLength={160} defaultValue={n.direccionReferencial ?? ''} className="campo mt-1" /></label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium">WhatsApp<input name="whatsapp" type="tel" defaultValue={n.contacto?.whatsapp ?? ''} className="campo mt-1" /></label>

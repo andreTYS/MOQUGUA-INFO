@@ -57,6 +57,8 @@ if (process.argv[2] === 'borrar') {
           descripcion: `Negocio de ejemplo (no existe). ${descripcion}`,
           direccionReferencial: 'Dirección de ejemplo',
           horariosAtencion: 'Lun a sáb, 8:00 a 18:00',
+          horario: n === 1 ? { veinticuatro: true, dias: [0, 1, 2, 3, 4, 5, 6] } : { dias: [1, 2, 3, 4, 5, 6], abre: '08:00', cierra: '18:00' },
+          servicios: [{ nombre: 'Atención de ejemplo', precio: 'S/ 20' }],
           metodosPagoAceptados: ['efectivo', 'yape', 'plin'],
           contacto: whatsapp ? { whatsapp } : {},
           estadoModeracion: 'aprobado',

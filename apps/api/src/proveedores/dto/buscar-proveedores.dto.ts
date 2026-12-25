@@ -8,6 +8,10 @@ export class BuscarProveedoresDto {
 
   @IsOptional()
   @IsString()
+  abierto?: string;
+
+  @IsOptional()
+  @IsString()
   provinciaSlug?: string;
 
   @IsOptional()
