@@ -1,7 +1,231 @@
-/* Temas que elige el visitante (components/SelectorTema.tsx). El de por defecto está en globals.css. */
+/* Generado: temas que elige el visitante (components/SelectorTema.tsx). El Clásico está en globals.css. */
+:root[data-tema="esmeralda"] {
+  --color-vino-50: #e2eae2;
+  --color-vino-100: #cadcd1;
+  --color-vino-600: #0b6e4f;
+  --color-vino-700: #0b6e4f;
+  --color-vino-900: #0e2a21;
+  --color-sol-300: #e9c46a;
+  --color-sol-500: #8a6414;
+  --color-arena-50: #faf8f2;
+  --color-arena-100: #f6f3ec;
+  --color-arena-200: #eae3d5;
+  --color-olivo-600: #8a6414;
+  --texto: #0e2a21;
+  --sobre: #ffffff;
+  --superficie: #ffffff;
+  --hondo: #05231b;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #e9c46a 35%, transparent), transparent 60%), linear-gradient(160deg, #04261c 20%, #0b6e4f);
+  --portada-texto: #ffffff;
+  --paisaje-sol: #e9c46a;
+  --paisaje-1: #8a6414;
+  --paisaje-2: #0b6e4f;
+  --paisaje-3: #05231b;
+  --ruta1a: #0b6e4f;
+  --ruta2a: #87723d;
+  --ruta2b: #05231b;
+  --ruta3a: #8a6414;
+  --ruta3b: #05231b;
+  --ruta4b: #05231b;
+}
+:root[data-tema="esmeralda"] :is(.text-vino-700, .text-vino-600) { color: #0b6e4f; }
+:root[data-tema="esmeralda"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="esmeralda"] .portada p { color: var(--portada-texto); }
+:root[data-tema="zafiro"] {
+  --color-vino-50: #e2e5f1;
+  --color-vino-100: #ccd2e5;
+  --color-vino-600: #1e3a8a;
+  --color-vino-700: #1e3a8a;
+  --color-vino-900: #101a3a;
+  --color-sol-300: #f2cc6b;
+  --color-sol-500: #8a6414;
+  --color-arena-50: #f8f8fc;
+  --color-arena-100: #f6f3ec;
+  --color-arena-200: #eae3d5;
+  --color-olivo-600: #8a6414;
+  --texto: #101a3a;
+  --sobre: #ffffff;
+  --superficie: #ffffff;
+  --hondo: #0a1233;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #f2cc6b 35%, transparent), transparent 60%), linear-gradient(160deg, #0a1440 20%, #2747b0);
+  --portada-texto: #ffffff;
+  --paisaje-sol: #f2cc6b;
+  --paisaje-1: #8a6414;
+  --paisaje-2: #1e3a8a;
+  --paisaje-3: #0a1233;
+  --ruta1a: #1e3a8a;
+  --ruta2a: #88723c;
+  --ruta2b: #0a1233;
+  --ruta3a: #8a6414;
+  --ruta3b: #0a1233;
+  --ruta4b: #0a1233;
+}
+:root[data-tema="zafiro"] :is(.text-vino-700, .text-vino-600) { color: #1e3a8a; }
+:root[data-tema="zafiro"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="zafiro"] .portada p { color: var(--portada-texto); }
+:root[data-tema="aurora"] {
+  --color-vino-50: #e9e5fe;
+  --color-vino-100: #d9d3fd;
+  --color-vino-600: #5b3df5;
+  --color-vino-700: #5b3df5;
+  --color-vino-900: #17123a;
+  --color-sol-300: #67e8f9;
+  --color-sol-500: #c026d3;
+  --color-arena-50: #f9f8ff;
+  --color-arena-100: #faeefb;
+  --color-arena-200: #f4d8f7;
+  --color-olivo-600: #c026d3;
+  --texto: #17123a;
+  --sobre: #ffffff;
+  --superficie: #ffffff;
+  --hondo: #1b1145;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #67e8f9 35%, transparent), transparent 60%), linear-gradient(160deg, #3b1fc4 20%, #a21caf);
+  --portada-texto: #ffffff;
+  --paisaje-sol: #67e8f9;
+  --paisaje-1: #c026d3;
+  --paisaje-2: #5b3df5;
+  --paisaje-3: #1b1145;
+  --ruta1a: #5b3df5;
+  --ruta2a: #387d86;
+  --ruta2b: #1b1145;
+  --ruta3a: #c026d3;
+  --ruta3b: #1b1145;
+  --ruta4b: #1b1145;
+}
+:root[data-tema="aurora"] :is(.text-vino-700, .text-vino-600) { color: #5b3df5; }
+:root[data-tema="aurora"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="aurora"] .portada p { color: var(--portada-texto); }
+:root[data-tema="coral"] {
+  --color-vino-50: #fbe8ee;
+  --color-vino-100: #f7d1dc;
+  --color-vino-600: #d91a50;
+  --color-vino-700: #d91a50;
+  --color-vino-900: #222222;
+  --color-sol-300: #ffb4a2;
+  --color-sol-500: #0f766e;
+  --color-arena-50: #ffffff;
+  --color-arena-100: #ecf4f3;
+  --color-arena-200: #d4e6e5;
+  --color-olivo-600: #0f766e;
+  --texto: #222222;
+  --sobre: #ffffff;
+  --superficie: #ffffff;
+  --hondo: #2b1620;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #ffb4a2 35%, transparent), transparent 60%), linear-gradient(160deg, #e8325c 20%, #a3154f);
+  --portada-texto: #ffffff;
+  --paisaje-sol: #ffb4a2;
+  --paisaje-1: #0f766e;
+  --paisaje-2: #d91a50;
+  --paisaje-3: #2b1620;
+  --ruta1a: #d91a50;
+  --ruta2a: #94685e;
+  --ruta2b: #2b1620;
+  --ruta3a: #0f766e;
+  --ruta3b: #2b1620;
+  --ruta4b: #2b1620;
+}
+:root[data-tema="coral"] :is(.text-vino-700, .text-vino-600) { color: #d91a50; }
+:root[data-tema="coral"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="coral"] .portada p { color: var(--portada-texto); }
+:root[data-tema="oro"] {
+  color-scheme: dark;
+  --color-vino-50: #211c0e;
+  --color-vino-100: #352d13;
+  --color-vino-600: #d4af37;
+  --color-vino-700: #d4af37;
+  --color-vino-900: #f4efe2;
+  --color-sol-300: #f5e3a3;
+  --color-sol-500: #e7cf86;
+  --color-arena-50: #0d0c0a;
+  --color-arena-100: #282725;
+  --color-arena-200: #363534;
+  --color-olivo-600: #e7cf86;
+  --texto: #f4efe2;
+  --sobre: #0d0c0a;
+  --superficie: #1a1917;
+  --hondo: #060505;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #f5e3a3 35%, transparent), transparent 60%), linear-gradient(160deg, #0d0c0a 20%, #4a3b12);
+  --portada-texto: #ffffff;
+  --paisaje-sol: #f5e3a3;
+  --paisaje-1: #e7cf86;
+  --paisaje-2: #d4af37;
+  --paisaje-3: #060505;
+  --ruta1a: #887023;
+  --ruta2a: #7a7151;
+  --ruta2b: #060505;
+  --ruta3a: #81744b;
+  --ruta3b: #060505;
+  --ruta4b: #060505;
+  --color-neutral-100: #24231f;
+  --color-neutral-300: #55524a;
+  --color-neutral-400: #8d897f;
+  --color-neutral-500: #a39f94;
+  --color-neutral-600: #bdb9ae;
+  --color-neutral-800: #e8e4da;
+  --color-neutral-900: #f4f1e9;
+  --color-red-50: #3a1717;
+  --color-red-600: #ff7b7b;
+  --color-red-700: #ff9b9b;
+}
+:root[data-tema="oro"] :is(.text-vino-700, .text-vino-600) { color: #d4af37; }
+:root[data-tema="oro"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="oro"] .portada p { color: var(--portada-texto); }
+:root[data-tema="oro"] :is(.bg-white, .bg-white\/90, .bg-white\/95) { background-color: var(--superficie); }
+:root[data-tema="oro"] .hover\:bg-white:hover { color: #0d0c0a; }
+:root[data-tema="noche"] {
+  color-scheme: dark;
+  --color-vino-50: #0d2316;
+  --color-vino-100: #0f371e;
+  --color-vino-600: #1ed760;
+  --color-vino-700: #1ed760;
+  --color-vino-900: #ecf5f1;
+  --color-sol-300: #b9f227;
+  --color-sol-500: #5eead4;
+  --color-arena-50: #0b0f0e;
+  --color-arena-100: #262a29;
+  --color-arena-200: #343837;
+  --color-olivo-600: #5eead4;
+  --texto: #ecf5f1;
+  --sobre: #0b0f0e;
+  --superficie: #181c1b;
+  --hondo: #050807;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #b9f227 35%, transparent), transparent 60%), linear-gradient(160deg, #08110d 20%, #0f5132);
+  --portada-texto: #ffffff;
+  --paisaje-sol: #b9f227;
+  --paisaje-1: #5eead4;
+  --paisaje-2: #1ed760;
+  --paisaje-3: #050807;
+  --ruta1a: #13853c;
+  --ruta2a: #607e14;
+  --ruta2b: #050807;
+  --ruta3a: #337e72;
+  --ruta3b: #050807;
+  --ruta4b: #050807;
+  --color-neutral-100: #24231f;
+  --color-neutral-300: #55524a;
+  --color-neutral-400: #8d897f;
+  --color-neutral-500: #a39f94;
+  --color-neutral-600: #bdb9ae;
+  --color-neutral-800: #e8e4da;
+  --color-neutral-900: #f4f1e9;
+  --color-red-50: #3a1717;
+  --color-red-600: #ff7b7b;
+  --color-red-700: #ff9b9b;
+}
+:root[data-tema="noche"] :is(.text-vino-700, .text-vino-600) { color: #1ed760; }
+:root[data-tema="noche"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="noche"] .portada p { color: var(--portada-texto); }
+:root[data-tema="noche"] :is(.bg-white, .bg-white\/90, .bg-white\/95) { background-color: var(--superficie); }
+:root[data-tema="noche"] .hover\:bg-white:hover { color: #0b0f0e; }
 :root[data-tema="sol"] {
-  --color-vino-50: #fff6f1;
-  --color-vino-100: #ffe9dd;
+  --color-vino-50: #fff0e8;
+  --color-vino-100: #ffe1d1;
   --color-vino-600: #ff6b1a;
   --color-vino-700: #ff6b1a;
   --color-vino-900: #1a1a2e;
@@ -9,16 +233,20 @@
   --color-sol-500: #008181;
   --color-arena-50: #ffffff;
   --color-arena-100: #ebf8f8;
-  --color-arena-200: #cceded;
+  --color-arena-200: #d1efef;
   --color-olivo-600: #008181;
   --texto: #1a1a2e;
   --sobre: #1a1a2e;
-  --portada: linear-gradient(160deg, #ff6b1a 15%, #ffd23f);
+  --superficie: #ffffff;
+  --hondo: #1a1a2e;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #ffd23f 35%, transparent), transparent 60%), linear-gradient(160deg, #ff6b1a 20%, #ffd23f);
   --portada-texto: #1a1a2e;
   --paisaje-sol: #ffffff;
   --paisaje-1: #00a6a6;
   --paisaje-2: #ff6b1a;
   --paisaje-3: #1a1a2e;
+  --ruta1a: #c25114;
   --ruta2a: #8a7122;
   --ruta2b: #1a1a2e;
   --ruta3a: #008181;
@@ -27,11 +255,10 @@
 }
 :root[data-tema="sol"] :is(.text-vino-700, .text-vino-600) { color: #c25114; }
 :root[data-tema="sol"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
-:root[data-tema="sol"] .boton:hover { color: #fff; }
 :root[data-tema="sol"] .portada p { color: var(--portada-texto); }
 :root[data-tema="fiesta"] {
-  --color-vino-50: #fef0f7;
-  --color-vino-100: #fbd9ec;
+  --color-vino-50: #fce4eb;
+  --color-vino-100: #facadf;
   --color-vino-600: #e6007e;
   --color-vino-700: #e6007e;
   --color-vino-900: #1b1b1b;
@@ -39,16 +266,20 @@
   --color-sol-500: #006deb;
   --color-arena-50: #fffdf7;
   --color-arena-100: #ebf4ff;
-  --color-arena-200: #cce4ff;
+  --color-arena-200: #d1e7ff;
   --color-olivo-600: #006deb;
   --texto: #1b1b1b;
   --sobre: #ffffff;
-  --portada: linear-gradient(160deg, #e6007e 15%, #0077ff);
+  --superficie: #ffffff;
+  --hondo: #1b1b1b;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #ffc300 35%, transparent), transparent 60%), linear-gradient(160deg, #e6007e 20%, #0077ff);
   --portada-texto: #ffffff;
   --paisaje-sol: #ffc300;
   --paisaje-1: #0077ff;
   --paisaje-2: #e6007e;
   --paisaje-3: #1b1b1b;
+  --ruta1a: #e1007b;
   --ruta2a: #8f6d00;
   --ruta2b: #1b1b1b;
   --ruta3a: #006deb;
@@ -57,11 +288,10 @@
 }
 :root[data-tema="fiesta"] :is(.text-vino-700, .text-vino-600) { color: #e1007b; }
 :root[data-tema="fiesta"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
-:root[data-tema="fiesta"] .boton:hover { color: #fff; }
 :root[data-tema="fiesta"] .portada p { color: var(--portada-texto); }
 :root[data-tema="valle"] {
-  --color-vino-50: #f0fcf5;
-  --color-vino-100: #d9f7e5;
+  --color-vino-50: #def5eb;
+  --color-vino-100: #c6f0da;
   --color-vino-600: #00c853;
   --color-vino-700: #00c853;
   --color-vino-900: #102a43;
@@ -69,16 +299,20 @@
   --color-sol-500: #2962ff;
   --color-arena-50: #f7fafc;
   --color-arena-100: #eef2ff;
-  --color-arena-200: #d4e0ff;
+  --color-arena-200: #d8e3ff;
   --color-olivo-600: #2962ff;
   --texto: #102a43;
   --sobre: #102a43;
-  --portada: linear-gradient(160deg, #00c853 15%, #00bfa5);
+  --superficie: #ffffff;
+  --hondo: #102a43;
+  --pie-texto: #ece8e0;
+  --portada: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, #ff9100 35%, transparent), transparent 60%), linear-gradient(160deg, #00c853 20%, #00bfa5);
   --portada-texto: #102a43;
   --paisaje-sol: #ff9100;
   --paisaje-1: #2962ff;
   --paisaje-2: #00c853;
   --paisaje-3: #102a43;
+  --ruta1a: #008437;
   --ruta2a: #ad6300;
   --ruta2b: #102a43;
   --ruta3a: #2962ff;
@@ -87,5 +321,4 @@
 }
 :root[data-tema="valle"] :is(.text-vino-700, .text-vino-600) { color: #008437; }
 :root[data-tema="valle"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
-:root[data-tema="valle"] .boton:hover { color: #fff; }
 :root[data-tema="valle"] .portada p { color: var(--portada-texto); }

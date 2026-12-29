@@ -23,23 +23,35 @@
 /* Valores del tema por defecto para lo que no cubre la paleta. */
 :root {
   --texto: #24161b;
-  --portada: linear-gradient(to bottom, #35101d, #6f1d37, #a34a4f);
+  --portada: radial-gradient(90% 70% at 85% 0%, rgb(244 200 120 / 0.28), transparent 60%), linear-gradient(to bottom, #35101d, #6f1d37, #a34a4f);
   --portada-texto: #fff;
   --paisaje-sol: #f4c878; --paisaje-1: #8a2846; --paisaje-2: #47632f; --paisaje-3: #1f0a11;
+  --superficie: #fff; --hondo: #35101d; --pie-texto: #f5efe4; --ruta1a: #6f1d37;
   --ruta2a: #6b4a3a; --ruta2b: #2e1e17; --ruta3a: #1d5c6f; --ruta3b: #0d2c38; --ruta4b: #1f2e14;
 }
 
-body { background: var(--color-arena-50); color: var(--texto); }
+html { background: var(--color-arena-50); }
+body { color: var(--texto); }
+/* Fondo: halos suaves del color del tema y una trama de puntos muy tenue. Fijo, sin coste al desplazar. */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 100% 0%, color-mix(in srgb, var(--color-vino-600) 14%, transparent), transparent 70%),
+    radial-gradient(50rem 40rem at 0% 45%, color-mix(in srgb, var(--color-sol-500) 12%, transparent), transparent 70%),
+    radial-gradient(55rem 45rem at 80% 100%, color-mix(in srgb, var(--color-olivo-600) 11%, transparent), transparent 70%),
+    radial-gradient(color-mix(in srgb, var(--texto) 7%, transparent) 1px, transparent 1.5px) 0 0 / 22px 22px;
+}
 h1, h2 { font-family: var(--font-display); letter-spacing: -0.015em; }
 :focus-visible { outline: 2px solid var(--color-vino-600); outline-offset: 2px; }
 
 @utility portada { background: var(--portada); color: var(--portada-texto); }
+@utility pie { background: var(--hondo); color: var(--pie-texto); }
 @utility contenedor { @apply mx-auto w-full max-w-6xl px-5; }
-@utility tarjeta { @apply rounded-2xl border border-arena-200 bg-white; }
+@utility tarjeta { @apply rounded-3xl border border-arena-200/80 bg-(--superficie) shadow-sm shadow-black/5; }
 @utility tarjeta-enlace { @apply tarjeta transition hover:-translate-y-0.5 hover:border-vino-600/40 hover:shadow-xl hover:shadow-vino-900/5; }
-@utility boton { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-vino-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-vino-900 disabled:opacity-50; }
-@utility boton-suave { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-arena-200 bg-white px-5 py-3 text-sm font-semibold transition hover:border-vino-600; }
-@utility campo { @apply w-full rounded-xl border border-arena-200 bg-white px-3.5 py-3 text-sm; }
+@utility boton { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-vino-700 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-90 disabled:opacity-50; }
+@utility boton-suave { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-arena-200 bg-(--superficie) px-5 py-3 text-sm font-semibold transition hover:border-vino-600; }
+@utility campo { @apply w-full rounded-xl border border-arena-200 bg-(--superficie) px-3.5 py-3 text-sm; }
 @utility rotulo { @apply text-xs font-semibold tracking-[0.14em] text-sol-500 uppercase; }
 
 /* Carrusel táctil en móvil; rejilla normal desde tablet. */

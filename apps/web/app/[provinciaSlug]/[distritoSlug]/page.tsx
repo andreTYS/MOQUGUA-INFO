@@ -39,7 +39,7 @@ export default async function DistritoPage({ params }: Props) {
 
   return (
     <main>
-      <section className="bg-gradient-to-br from-vino-900 to-vino-600 py-16 text-white">
+      <section className="portada py-16">
         <div className="contenedor">
           <p className="text-sm font-semibold text-sol-300">Provincia de {prov.nombre}</p>
           <h1 className="mt-2 text-4xl font-semibold md:text-5xl">{dist.nombre}</h1>

@@ -18,7 +18,7 @@ const EXPLORAR = ['bodegas-vitivinicolas', 'pisqueras', 'picanterias', 'hoteles'
 
 // Rutas temáticas nombradas en el PRD (secc. 4.1 y 5). Las paradas y audio-guías son de Fase 4.
 const RUTAS = [
-  { nombre: 'Ruta del Vino y Pisco', Dibujo: Grape, texto: 'Bodegas y pisqueras de los valles.', href: '/directorio?subcategoriaSlug=bodegas-vitivinicolas', fondo: 'from-vino-700 to-vino-900' },
+  { nombre: 'Ruta del Vino y Pisco', Dibujo: Grape, texto: 'Bodegas y pisqueras de los valles.', href: '/directorio?subcategoriaSlug=bodegas-vitivinicolas', fondo: 'from-(--ruta1a) to-(--hondo)' },
   { nombre: 'Ruta del Ticsani', Dibujo: Mountain, texto: 'Volcán, altura y pueblos andinos.', href: '/mariscal-nieto/carumas', fondo: 'from-(--ruta2a) to-(--ruta2b)' },
   { nombre: 'Playas de Ilo', Dibujo: Waves, texto: 'Puerto, malecón y litoral.', href: '/ilo/ilo', fondo: 'from-(--ruta3a) to-(--ruta3b)' },
   { nombre: 'Centro histórico', Dibujo: Landmark, texto: 'Patrimonio de la ciudad de Moquegua.', href: '/mariscal-nieto/moquegua', fondo: 'from-olivo-600 to-(--ruta4b)' },
@@ -60,7 +60,7 @@ export default async function HomePage() {
       <div className="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {CATEGORIAS_PRINCIPALES.map((c) => (
           <Link key={c.slug} href={`/directorio?categoriaSlug=${c.slug}`} className="tarjeta-enlace flex flex-col items-center gap-2.5 px-2 py-4 text-center sm:flex-row sm:items-start sm:gap-4 sm:p-5 sm:text-left">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-vino-600 to-vino-900 text-white shadow-md shadow-vino-900/20">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-vino-600 to-(--hondo) text-white shadow-md shadow-vino-900/20">
               <Icono nombre={c.slug} className="h-6 w-6" />
             </span>
             <span>
@@ -175,7 +175,7 @@ export default async function HomePage() {
           <ol className="space-y-3 text-sm">
             {['Completa el formulario', 'Revisamos tu información', 'Apareces en el directorio'].map((t, i) => (
               <li key={t} className="flex items-center gap-3 rounded-xl bg-white/10 p-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sol-300 font-bold text-vino-900">{i + 1}</span>{t}
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sol-300 font-bold text-(--hondo)">{i + 1}</span>{t}
               </li>
             ))}
           </ol>

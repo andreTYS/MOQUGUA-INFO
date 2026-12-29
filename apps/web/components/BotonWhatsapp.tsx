@@ -16,7 +16,7 @@ export function BotonWhatsapp({ proveedorId, whatsapp }: { proveedorId: string; 
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => void fetch(`${API_URL}/proveedores/${proveedorId}/clic-whatsapp`, { method: 'POST' }).catch(() => {})}
-      className="boton w-full !bg-[#0f7a4c] hover:!bg-[#0a5c39]"
+      className="boton w-full !bg-[#0f7a4c] !text-white hover:!bg-[#0a5c39]"
     >
       <MessageCircle className="h-5 w-5" aria-hidden="true" /> Contactar por WhatsApp
     </a>
