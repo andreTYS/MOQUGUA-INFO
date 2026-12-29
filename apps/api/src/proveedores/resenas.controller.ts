@@ -44,7 +44,7 @@ export class ResenasController {
       order: { creadoEn: 'DESC' },
       take: 50,
     });
-    return lista.map(({ id, nombre, estrellas, comentario, creadoEn }) => ({ id, nombre, estrellas, comentario, creadoEn }));
+    return lista.map(({ id, nombre, estrellas, comentario, respuesta, creadoEn }) => ({ id, nombre, estrellas, comentario, respuesta, creadoEn }));
   }
 
   @Post()

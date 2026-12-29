@@ -3,6 +3,7 @@ import { Inicial1798059234179 } from '../migrations/1798059234179-Inicial.js';
 import { Resenas1798147200000 } from '../migrations/1798147200000-Resenas.js';
 import { Solicitudes1798233600000 } from '../migrations/1798233600000-Solicitudes.js';
 import { Fase11798320000000 } from '../migrations/1798320000000-Fase1.js';
+import { Detalles1798406400000 } from '../migrations/1798406400000-Detalles.js';
 
 export function typeOrmConfig(): TypeOrmModuleOptions {
   return {
@@ -18,7 +19,7 @@ export function typeOrmConfig(): TypeOrmModuleOptions {
     // cuando no hay migraciones corridas todavía, vía esta variable.
     synchronize: process.env.DB_SYNCHRONIZE === 'true',
     // Sin synchronize, las migraciones pendientes se aplican al arrancar.
-    migrations: [Inicial1798059234179, Resenas1798147200000, Solicitudes1798233600000, Fase11798320000000],
+    migrations: [Inicial1798059234179, Resenas1798147200000, Solicitudes1798233600000, Fase11798320000000, Detalles1798406400000],
     migrationsRun: process.env.DB_SYNCHRONIZE !== 'true',
     logging: process.env.DB_LOGGING === 'true',
   };

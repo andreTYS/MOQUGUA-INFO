@@ -76,6 +76,13 @@ export class ProveedoresService {
     if (filtros.categoriaSlug) qb.andWhere('p.categoriaSlug = :cat', { cat: filtros.categoriaSlug });
     if (filtros.subcategoriaSlug) qb.andWhere('p.subcategoriaSlug = :sub', { sub: filtros.subcategoriaSlug });
 
+    if (filtros.calificacion) {
+      qb.andWhere(
+        `(SELECT avg(r.estrellas) FROM resenas r WHERE r.proveedor_id = p.id AND r.estado = 'aprobado') >= :calificacion`,
+        { calificacion: filtros.calificacion },
+      );
+    }
+
     if (filtros.abierto === 'true') {
       const { dia, ayer, hora } = ahoraEnPeru();
       const incluye = (d: string) => `p.horario->'dias' @> to_jsonb(CAST(:${d} AS int))`;

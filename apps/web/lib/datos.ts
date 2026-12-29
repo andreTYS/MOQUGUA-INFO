@@ -13,7 +13,7 @@ export interface Ficha {
   descripcion?: string | null;
   horariosAtencion?: string | null;
   metodosPagoAceptados?: string[];
-  contacto?: { whatsapp?: string; telefono?: string };
+  contacto?: { whatsapp?: string; telefono?: string; sitioWeb?: string; redesSociales?: string[] };
   selloVerificado?: boolean;
   galeriaUrls?: string[];
   horario?: Horario | null;
@@ -73,3 +73,14 @@ export const subcategoria = (slug?: string | null) =>
   );
 
 export const urlFoto = (nombre: string) => `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api'}/fotos/${nombre}`;
+
+// Recorre las páginas del directorio (la API entrega hasta 200 por vez).
+export async function todosLosNegocios(maximo = 2000) {
+  const items: Ficha[] = [];
+  for (let pagina = 1; items.length < maximo; pagina++) {
+    const r = await pedir<Pagina>(`/proveedores?porPagina=200&pagina=${pagina}`, PAGINA_VACIA);
+    items.push(...r.items);
+    if (!r.items.length || items.length >= r.total) break;
+  }
+  return items;
+}

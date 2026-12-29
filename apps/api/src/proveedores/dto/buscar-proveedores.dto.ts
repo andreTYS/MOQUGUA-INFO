@@ -11,6 +11,12 @@ export class BuscarProveedoresDto {
   abierto?: string;
 
   @IsOptional()
+  @Type(() => Number)
+  @Min(1)
+  @Max(5)
+  calificacion?: number;
+
+  @IsOptional()
   @IsString()
   provinciaSlug?: string;
 

@@ -4,6 +4,7 @@ import { METODOS_PAGO, distrito, urlFoto, type Ficha } from '@/lib/datos';
 import { apiNegocio } from '@/lib/negocio';
 import { borrarFoto, cambiarClave, guardar, salir } from './acciones';
 import { CamposHorario } from '@/components/CamposHorario';
+import { MisResenas } from './MisResenas';
 import { SubirFoto } from './SubirFoto';
 
 export const metadata: Metadata = { title: 'Mi negocio', robots: { index: false } };
@@ -74,6 +75,9 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
               <label className="block text-sm font-medium">WhatsApp<input name="whatsapp" type="tel" defaultValue={n.contacto?.whatsapp ?? ''} className="campo mt-1" /></label>
               <label className="block text-sm font-medium">Teléfono<input name="telefono" type="tel" defaultValue={n.contacto?.telefono ?? ''} className="campo mt-1" /></label>
             </div>
+            <label className="block text-sm font-medium">Página web<input name="sitioWeb" type="url" placeholder="https://" defaultValue={n.contacto?.sitioWeb ?? ''} className="campo mt-1" /></label>
+            <label className="block text-sm font-medium">Facebook<input name="facebook" type="url" placeholder="https://facebook.com/..." defaultValue={n.contacto?.redesSociales?.find((u) => u.includes('facebook')) ?? ''} className="campo mt-1" /></label>
+            <label className="block text-sm font-medium">Instagram u otra red<input name="instagram" type="url" placeholder="https://instagram.com/..." defaultValue={n.contacto?.redesSociales?.find((u) => !u.includes('facebook')) ?? ''} className="campo mt-1" /></label>
             <div className="flex flex-wrap gap-4 text-sm">
               {Object.entries(METODOS_PAGO).map(([k, v]) => (
                 <label key={k} className="flex items-center gap-1.5"><input type="checkbox" name="pago" value={k} defaultChecked={n.metodosPagoAceptados?.includes(k)} /> {v}</label>
@@ -81,6 +85,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
             </div>
             <button className="boton w-full">Guardar cambios</button>
           </form>
+          <MisResenas id={n.id} />
         </section>
       ))}
 

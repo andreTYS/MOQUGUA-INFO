@@ -13,7 +13,10 @@ export function FiltrosDirectorio({ filtros }: { filtros: Filtros }) {
 
   return (
     <form action="/directorio" className="space-y-3">
-      <input name="q" defaultValue={filtros.q} placeholder="Nombre o servicio" aria-label="Buscar" className="campo" />
+      <input name="q" list="sugerencias-filtro" defaultValue={filtros.q} placeholder="Nombre o servicio" aria-label="Buscar" className="campo" />
+      <datalist id="sugerencias-filtro">
+        {CATEGORIAS_PRINCIPALES.flatMap((c) => c.subcategorias).map((s) => <option key={s.slug} value={s.nombre} />)}
+      </datalist>
       <select name="provinciaSlug" value={prov} onChange={(e) => setProv(e.target.value)} aria-label="Provincia" className="campo">
         <option value="">Toda la región</option>
         {TAXONOMIA_TERRITORIAL.map((p) => <option key={p.slug} value={p.slug}>{p.nombre}</option>)}
@@ -34,6 +37,11 @@ export function FiltrosDirectorio({ filtros }: { filtros: Filtros }) {
           {subs.map((s) => <option key={s.slug} value={s.slug}>{s.nombre}</option>)}
         </select>
       )}
+      <select name="calificacion" defaultValue={filtros.calificacion} aria-label="Calificación" className="campo">
+        <option value="">Cualquier calificación</option>
+        <option value="4">4 estrellas o más</option>
+        <option value="3">3 estrellas o más</option>
+      </select>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="abierto" value="true" defaultChecked={filtros.abierto === 'true'} /> Abierto ahora</label>
       <button type="submit" className="boton w-full">Aplicar filtros</button>
     </form>

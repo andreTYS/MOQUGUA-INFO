@@ -12,8 +12,9 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { ProveedorEntity } from '../proveedores/proveedor.entity.js';
+import { ResenaEntity } from '../proveedores/resena.entity.js';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
-import { CambiarClaveDto, DarAccesoDto, EditarNegocioDto } from './cuentas.dto.js';
+import { CambiarClaveDto, DarAccesoDto, EditarNegocioDto, RespuestaDto } from './cuentas.dto.js';
 import { MAX_FOTOS, NOMBRE_FOTO, borrarArchivo, carpetaFotos, guardarFoto } from './fotos.js';
 
 type Peticion = { user: { userId: string } };
@@ -24,6 +25,7 @@ export class CuentasController {
   constructor(
     @InjectRepository(ProveedorEntity) private readonly proveedores: Repository<ProveedorEntity>,
     private readonly usuarios: UsuariosService,
+    @InjectRepository(ResenaEntity) private readonly resenas: Repository<ResenaEntity>,
   ) {}
 
   @Get('fotos/:nombre')
@@ -54,11 +56,13 @@ export class CuentasController {
   @Roles('proveedor')
   async editar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: EditarNegocioDto, @Req() req: Peticion) {
     const negocio = await this.propio(id, req.user.userId);
-    const { whatsapp, telefono, ...campos } = dto;
+    const { whatsapp, telefono, sitioWeb, redesSociales, ...campos } = dto;
     Object.assign(negocio, campos);
     if (whatsapp !== undefined || telefono !== undefined) {
       negocio.contacto = { ...negocio.contacto, whatsapp: whatsapp || undefined, telefono: telefono || undefined };
     }
+    if (sitioWeb !== undefined) negocio.contacto = { ...negocio.contacto, sitioWeb: sitioWeb || undefined };
+    if (redesSociales !== undefined) negocio.contacto = { ...negocio.contacto, redesSociales };
     await this.proveedores.save(negocio);
   }
 
@@ -79,6 +83,28 @@ export class CuentasController {
   @Roles('proveedor')
   async quitar(@Param('id', ParseUUIDPipe) id: string, @Param('nombre') nombre: string, @Req() req: Peticion) {
     await this.quitarFoto(await this.propio(id, req.user.userId), nombre);
+  }
+
+  @Get('mi-negocio/:id/resenas')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('proveedor')
+  async misResenas(@Param('id', ParseUUIDPipe) id: string, @Req() req: Peticion) {
+    await this.propio(id, req.user.userId);
+    return this.resenas.find({ where: { proveedorId: id, estado: 'aprobado' }, order: { creadoEn: 'DESC' }, take: 50 });
+  }
+
+  @Patch('mi-negocio/:id/resenas/:resenaId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('proveedor')
+  async responder(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('resenaId', ParseUUIDPipe) resenaId: string,
+    @Body() dto: RespuestaDto,
+    @Req() req: Peticion,
+  ) {
+    await this.propio(id, req.user.userId);
+    const r = await this.resenas.update({ id: resenaId, proveedorId: id, estado: 'aprobado' }, { respuesta: dto.respuesta.trim() || null });
+    if (!r.affected) throw new NotFoundException('Reseña no encontrada');
   }
 
   @Delete('admin/proveedores/:id/fotos/:nombre')

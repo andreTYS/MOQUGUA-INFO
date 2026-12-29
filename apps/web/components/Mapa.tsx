@@ -19,16 +19,38 @@ export function Mapa({ puntos }: { puntos: Punto[] }) {
         maxZoom: 19,
         attribution: '&copy; colaboradores de OpenStreetMap',
       }).addTo(mapa);
-      for (const p of puntos) {
-        // El nombre lo escribe el usuario: se inserta como texto, nunca como HTML.
-        const enlace = document.createElement('a');
-        enlace.href = `/proveedores/${p.id}`;
-        enlace.textContent = p.nombre;
-        L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#6f1d37', fillOpacity: 1 })
-          .bindPopup(enlace)
-          .addTo(mapa);
-      }
-      if (puntos.length) mapa.fitBounds(puntos.map((p) => [p.lat, p.lng] as [number, number]), { padding: [30, 30], maxZoom: 15 });
+      const actual = mapa;
+      const capa = L.layerGroup().addTo(actual);
+      // Agrupa los pines cercanos según el acercamiento; al tocar un grupo, se acerca.
+      const dibujar = () => {
+        capa.clearLayers();
+        const zoom = actual.getZoom();
+        const grupos = new Map<string, Punto[]>();
+        for (const p of puntos) {
+          const xy = actual.project([p.lat, p.lng], zoom);
+          const celda = zoom >= 18 ? p.id : `${Math.floor(xy.x / 48)}:${Math.floor(xy.y / 48)}`;
+          grupos.set(celda, [...(grupos.get(celda) ?? []), p]);
+        }
+        for (const grupo of grupos.values()) {
+          if (grupo.length === 1) {
+            const [p] = grupo;
+            // El nombre lo escribe el usuario: se inserta como texto, nunca como HTML.
+            const enlace = document.createElement('a');
+            enlace.href = `/proveedores/${p.id}`;
+            enlace.textContent = p.nombre;
+            L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#6f1d37', fillOpacity: 1 }).bindPopup(enlace).addTo(capa);
+          } else {
+            const centro = L.latLngBounds(grupo.map((p) => [p.lat, p.lng] as [number, number])).getCenter();
+            const html = `<span style="display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:#6f1d37;color:#fff;border:2px solid #fff;font-weight:700">${grupo.length}</span>`;
+            L.marker(centro, { icon: L.divIcon({ html, className: '', iconSize: [34, 34] }), title: `${grupo.length} negocios` })
+              .on('click', () => actual.setView(centro, Math.min(zoom + 2, 18)))
+              .addTo(capa);
+          }
+        }
+      };
+      actual.on('zoomend', dibujar);
+      if (puntos.length) mapa.fitBounds(puntos.map((p) => [p.lat, p.lng] as [number, number]), { padding: [30, 30], maxZoom: 15, animate: false });
+      dibujar();
     });
     return () => {
       cancelado = true;

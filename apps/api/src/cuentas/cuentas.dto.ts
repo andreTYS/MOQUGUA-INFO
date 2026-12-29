@@ -1,4 +1,4 @@
-import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, IsUrl, ValidateIf, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { HorarioDto } from '../proveedores/dto/horario.dto.js';
 import type { MetodoPago } from '@moqugua/shared';
@@ -9,6 +9,13 @@ export class ServicioDto {
 
   @IsOptional() @IsString() @MaxLength(20)
   precio?: string;
+}
+
+const ENLACE = { protocols: ['http', 'https'], require_protocol: true };
+
+export class RespuestaDto {
+  @IsString() @MaxLength(600)
+  respuesta!: string;
 }
 
 // Lo único que el dueño puede cambiar. Nombre, categoría, estado y sello no.
@@ -36,6 +43,13 @@ export class EditarNegocioDto {
 
   @IsOptional() @Matches(/^$|^[0-9+()\-\s]{6,20}$/)
   telefono?: string;
+
+  // Solo http(s): nunca enlaces "javascript:".
+  @IsOptional() @ValidateIf((_, v) => v !== '') @IsUrl(ENLACE) @MaxLength(200)
+  sitioWeb?: string;
+
+  @IsOptional() @IsArray() @ArrayMaxSize(3) @IsUrl(ENLACE, { each: true }) @MaxLength(200, { each: true })
+  redesSociales?: string[];
 }
 
 export class CambiarClaveDto {

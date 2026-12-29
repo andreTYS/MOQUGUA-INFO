@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
 
-export interface Resena { id: string; nombre: string; estrellas: number; comentario: string }
+export interface Resena { id: string; nombre: string; estrellas: number; comentario: string; respuesta?: string | null }
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
@@ -51,6 +51,7 @@ export function Resenas({ proveedorId, lista }: { proveedorId: string; lista: Re
             <Estrellas n={r.estrellas} />
             <p className="mt-1 text-sm whitespace-pre-line">{r.comentario}</p>
             <p className="mt-1 text-xs text-neutral-500">{r.nombre}</p>
+            {r.respuesta && <p className="mt-2 rounded-xl bg-arena-100 p-3 text-sm whitespace-pre-line"><span className="font-semibold">Respuesta del negocio: </span>{r.respuesta}</p>}
           </li>
         ))}
       </ul>

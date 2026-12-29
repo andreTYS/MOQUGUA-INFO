@@ -17,6 +17,9 @@ export class ResenaEntity extends BaseEntity {
   @Column('text')
   comentario!: string;
 
+  @Column('text', { nullable: true })
+  respuesta?: string | null;
+
   @Index()
   @Column({ default: 'pendiente' })
   estado!: 'pendiente' | 'aprobado' | 'rechazado';

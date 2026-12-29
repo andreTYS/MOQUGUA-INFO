@@ -53,6 +53,8 @@ export async function guardar(f: FormData) {
       metodosPagoAceptados: f.getAll('pago'),
       whatsapp: texto(f, 'whatsapp'),
       telefono: texto(f, 'telefono'),
+      sitioWeb: texto(f, 'sitioWeb'),
+      redesSociales: [texto(f, 'facebook'), texto(f, 'instagram')].filter(Boolean),
     }),
   });
   await terminar(res, 'guardado');
@@ -77,4 +79,13 @@ export async function cambiarClave(f: FormData) {
     body: JSON.stringify({ actual: String(f.get('actual') ?? ''), nueva: String(f.get('nueva') ?? '') }),
   });
   await terminar(res, 'clave');
+}
+
+export async function responder(f: FormData) {
+  const res = await apiNegocio(`/mi-negocio/${texto(f, 'id')}/resenas/${texto(f, 'resena')}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ respuesta: texto(f, 'respuesta') }),
+  });
+  await terminar(res, 'guardado');
 }
