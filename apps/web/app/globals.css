@@ -58,3 +58,20 @@ h1, h2 { font-family: var(--font-display); letter-spacing: -0.015em; }
 @utility carrusel {
   @apply -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] *:w-[78%] *:shrink-0 *:snap-start sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 sm:*:w-auto;
 }
+
+/* Portada con fotos: el velo toma el color del tema y mantiene legible el texto blanco. */
+.velo {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--hondo) 70%, transparent),
+    color-mix(in srgb, var(--hondo) 42%, transparent) 55%,
+    color-mix(in srgb, color-mix(in srgb, var(--color-vino-700) 45%, var(--hondo)) 80%, transparent));
+}
+/* Las dos fotos se turnan cada 8 segundos, con un acercamiento lento. */
+.pasa { opacity: 0; animation: pasa 16s infinite; }
+.pasa:first-child { opacity: 1; }
+@keyframes pasa {
+  0% { opacity: 0; transform: scale(1); }
+  8%, 50% { opacity: 1; }
+  58%, 100% { opacity: 0; transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { .pasa { animation: none; } }

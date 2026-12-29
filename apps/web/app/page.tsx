@@ -1,15 +1,13 @@
 import { Clima } from '@/components/Clima';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
 import { SelectorModo } from '@/components/SelectorModo';
 import { BuscadorDirectorio } from '@/components/BuscadorDirectorio';
-import { Paisaje } from '@/components/Paisaje';
+import { FondoPortada } from '@/components/FondoPortada';
 import { TarjetaProveedor } from '@/components/TarjetaProveedor';
 import { Icono } from '@/components/Icono';
-import { CalendarDays, Gamepad2, Map as MapaIcono, ArrowRight, Grape, Landmark, Mountain, Waves } from 'lucide-react';
+import { CalendarDays, Gamepad2, Map as MapaIcono, MessageCircle, ArrowRight, Grape, Landmark, Mountain, Waves } from 'lucide-react';
 import { COOKIE_MODO } from '@/lib/modo';
 import { PAGINA_VACIA, TIPOS_ARTICULO, pedir, subcategoria, type Articulo, type Pagina } from '@/lib/datos';
 
@@ -30,8 +28,6 @@ export default async function HomePage() {
     pedir<Articulo[]>('/articulos', []),
     pedir<Pagina>(turista ? '/proveedores?categoriaSlug=turismo-y-hospitalidad&porPagina=6' : '/proveedores?porPagina=6', PAGINA_VACIA),
   ]);
-  const foto = existsSync(join(process.cwd(), 'public/fotos/portada.jpg'))
-    || existsSync(join(process.cwd(), 'apps/web/public/fotos/portada.jpg'));
   const accesos = (turista ? EXPLORAR : URGENTES).map((s) => subcategoria(s)).filter((s) => s !== undefined);
 
   const rutas = (
@@ -75,18 +71,14 @@ export default async function HomePage() {
 
   return (
     <main className="space-y-14 md:space-y-20">
-      <section className="relative overflow-hidden portada">
-        {foto ? (
-          <div className="absolute inset-0 bg-[url(/fotos/portada.jpg)] bg-cover bg-center"><div className="h-full w-full bg-vino-900/60" /></div>
-        ) : (
-          <Paisaje />
-        )}
-        <div className="contenedor relative flex flex-col items-center pt-8 pb-16 text-center md:pt-20 md:pb-44">
+      <section className="relative isolate !mb-0 overflow-hidden bg-(--hondo) text-white">
+        <FondoPortada />
+        <div className="contenedor relative flex flex-col items-center pt-8 pb-20 text-center md:pt-20 md:pb-32">
           <SelectorModo modoActual={turista ? 'turista' : 'local'} />
           <h1 className="mt-6 max-w-3xl text-[2rem] md:mt-8 leading-tight font-semibold md:text-6xl">
             {turista ? 'Descubre Moquegua, del valle al mar' : 'Resuelve tu día en Moquegua'}
           </h1>
-          <p className="mt-4 max-w-xl text-base text-white/80 md:text-lg">
+          <p className="mt-4 max-w-xl text-base text-white/90 md:text-lg">
             {turista ? 'Bodegas, gastronomía, hospedaje, operadores y patrimonio de las tres provincias.' : 'Oficios, comercios y servicios cerca de ti, con contacto directo por WhatsApp.'}
           </p>
           <div className="mt-8 w-full max-w-3xl">
@@ -102,25 +94,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="contenedor">
-        <Link href="/solicitar" className="tarjeta-enlace flex items-center justify-between gap-4 p-5">
-          <span>
-            <span className="block font-semibold text-vino-900">¿No encuentras lo que buscas?</span>
-            <span className="text-sm text-neutral-600">Pide un servicio y te contactan por WhatsApp.</span>
-          </span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-vino-700" aria-hidden="true" />
-        </Link>
-      </div>
-
-      <nav aria-label="Explora" className="contenedor grid grid-cols-3 gap-2.5 md:gap-4">
-        {([['/mapa', 'Mapa', MapaIcono], ['/agenda', 'Agenda', CalendarDays], ['/trivia', 'Trivia', Gamepad2]] as const).map(([href, texto, Dibujo]) => (
-          <Link key={href} href={href} className="tarjeta-enlace flex flex-col items-center gap-2 p-4 text-sm font-semibold md:flex-row md:justify-center">
-            <Dibujo className="h-6 w-6 text-vino-700" strokeWidth={1.75} aria-hidden="true" /> {texto}
-          </Link>
-        ))}
-      </nav>
-
-      <section className="contenedor empty:hidden"><Clima lugares={[['moquegua', 'Moquegua'], ['ilo', 'Ilo'], ['omate', 'Omate']]} /></section>
+      <section aria-label="Accesos rápidos" className="contenedor relative z-10 -mt-8 space-y-4 md:-mt-10">
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+          {([['/solicitar', 'Pide un servicio', 'Te contactan por WhatsApp', MessageCircle], ['/mapa', 'Mapa', 'Negocios cerca de ti', MapaIcono], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays], ['/trivia', 'Trivia', '¿Cuánto sabes?', Gamepad2]] as const).map(([href, titulo, texto, Dibujo]) => (
+            <Link key={href} href={href} className="tarjeta-enlace flex flex-col gap-3 p-4 shadow-lg md:flex-row md:items-center">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Dibujo className="h-5 w-5" aria-hidden="true" /></span>
+              <span>
+                <span className="block text-sm font-semibold">{titulo}</span>
+                <span className="block text-xs text-neutral-500">{texto}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+        <Clima lugares={[['moquegua', 'Moquegua'], ['ilo', 'Ilo'], ['omate', 'Omate']]} />
+      </section>
 
       {turista ? <>{rutas}{categorias}</> : categorias}
 
@@ -179,18 +166,6 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      <section className="contenedor">
-        <Titulo rotulo="Próximamente" titulo="Lo que estamos preparando" />
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[['Reservas y pagos', 'Catas, tours y servicios con tarjeta, Yape o Plin.'], ['Juegos y cupones', 'Trivia de Moquegua y beneficios en comercios aliados.'], ['Asistente y audio-guías', 'Itinerarios a tu medida, también en inglés.']].map(([t, d]) => (
-            <div key={t} className="rounded-2xl border border-dashed border-arena-200 p-6">
-              <h3 className="font-semibold">{t}</h3>
-              <p className="mt-1 text-sm text-neutral-600">{d}</p>
-            </div>
-          ))}
         </div>
       </section>
     </main>

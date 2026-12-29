@@ -18,7 +18,7 @@ export function BarraMovil() {
   if (ruta.startsWith('/admin')) return null;
 
   return (
-    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-40 border-t border-arena-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-40 border-t border-arena-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <ul className="grid grid-cols-5">
         {ITEMS.map(({ href, texto, Icono, central }) => {
           const activo = href === '/' ? ruta === '/' : ruta.startsWith(href);
