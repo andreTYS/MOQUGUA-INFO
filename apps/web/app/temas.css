@@ -1,0 +1,91 @@
+/* Temas que elige el visitante (components/SelectorTema.tsx). El de por defecto está en globals.css. */
+:root[data-tema="sol"] {
+  --color-vino-50: #fff6f1;
+  --color-vino-100: #ffe9dd;
+  --color-vino-600: #ff6b1a;
+  --color-vino-700: #ff6b1a;
+  --color-vino-900: #1a1a2e;
+  --color-sol-300: #ffd23f;
+  --color-sol-500: #008181;
+  --color-arena-50: #ffffff;
+  --color-arena-100: #ebf8f8;
+  --color-arena-200: #cceded;
+  --color-olivo-600: #008181;
+  --texto: #1a1a2e;
+  --sobre: #1a1a2e;
+  --portada: linear-gradient(160deg, #ff6b1a 15%, #ffd23f);
+  --portada-texto: #1a1a2e;
+  --paisaje-sol: #ffffff;
+  --paisaje-1: #00a6a6;
+  --paisaje-2: #ff6b1a;
+  --paisaje-3: #1a1a2e;
+  --ruta2a: #8a7122;
+  --ruta2b: #1a1a2e;
+  --ruta3a: #008181;
+  --ruta3b: #1a1a2e;
+  --ruta4b: #1a1a2e;
+}
+:root[data-tema="sol"] :is(.text-vino-700, .text-vino-600) { color: #c25114; }
+:root[data-tema="sol"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="sol"] .boton:hover { color: #fff; }
+:root[data-tema="sol"] .portada p { color: var(--portada-texto); }
+:root[data-tema="fiesta"] {
+  --color-vino-50: #fef0f7;
+  --color-vino-100: #fbd9ec;
+  --color-vino-600: #e6007e;
+  --color-vino-700: #e6007e;
+  --color-vino-900: #1b1b1b;
+  --color-sol-300: #ffc300;
+  --color-sol-500: #006deb;
+  --color-arena-50: #fffdf7;
+  --color-arena-100: #ebf4ff;
+  --color-arena-200: #cce4ff;
+  --color-olivo-600: #006deb;
+  --texto: #1b1b1b;
+  --sobre: #ffffff;
+  --portada: linear-gradient(160deg, #e6007e 15%, #0077ff);
+  --portada-texto: #ffffff;
+  --paisaje-sol: #ffc300;
+  --paisaje-1: #0077ff;
+  --paisaje-2: #e6007e;
+  --paisaje-3: #1b1b1b;
+  --ruta2a: #8f6d00;
+  --ruta2b: #1b1b1b;
+  --ruta3a: #006deb;
+  --ruta3b: #1b1b1b;
+  --ruta4b: #1b1b1b;
+}
+:root[data-tema="fiesta"] :is(.text-vino-700, .text-vino-600) { color: #e1007b; }
+:root[data-tema="fiesta"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="fiesta"] .boton:hover { color: #fff; }
+:root[data-tema="fiesta"] .portada p { color: var(--portada-texto); }
+:root[data-tema="valle"] {
+  --color-vino-50: #f0fcf5;
+  --color-vino-100: #d9f7e5;
+  --color-vino-600: #00c853;
+  --color-vino-700: #00c853;
+  --color-vino-900: #102a43;
+  --color-sol-300: #ff9100;
+  --color-sol-500: #2962ff;
+  --color-arena-50: #f7fafc;
+  --color-arena-100: #eef2ff;
+  --color-arena-200: #d4e0ff;
+  --color-olivo-600: #2962ff;
+  --texto: #102a43;
+  --sobre: #102a43;
+  --portada: linear-gradient(160deg, #00c853 15%, #00bfa5);
+  --portada-texto: #102a43;
+  --paisaje-sol: #ff9100;
+  --paisaje-1: #2962ff;
+  --paisaje-2: #00c853;
+  --paisaje-3: #102a43;
+  --ruta2a: #ad6300;
+  --ruta2b: #102a43;
+  --ruta3a: #2962ff;
+  --ruta3b: #102a43;
+  --ruta4b: #102a43;
+}
+:root[data-tema="valle"] :is(.text-vino-700, .text-vino-600) { color: #008437; }
+:root[data-tema="valle"] :is(.boton, .bg-vino-700, .bg-vino-700 .text-white\/80, .hover\:bg-vino-700:hover) { color: var(--sobre); }
+:root[data-tema="valle"] .boton:hover { color: #fff; }
+:root[data-tema="valle"] .portada p { color: var(--portada-texto); }

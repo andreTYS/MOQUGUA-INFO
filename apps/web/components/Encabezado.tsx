@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SelectorTema } from '@/components/SelectorTema';
 import { CircleUserRound, Plus, Siren } from 'lucide-react';
 
 const ENLACES = [
@@ -16,9 +17,9 @@ export function Logo({ claro = false }: { claro?: boolean }) {
   return (
     <Link href="/" className={`flex items-center gap-2 font-display text-xl font-bold ${claro ? 'text-white' : 'text-vino-900'}`}>
       <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#6f1d37" />
-        <circle cx="22" cy="10" r="3.5" fill="#f4c878" />
-        <path d="M5 24l8-11 5 7 3-3 6 7z" fill="#fcfaf6" />
+        <rect width="32" height="32" rx="9" style={{ fill: 'var(--color-vino-700)' }} />
+        <circle cx="22" cy="10" r="3.5" style={{ fill: 'var(--color-sol-300)' }} />
+        <path d="M5 24l8-11 5 7 3-3 6 7z" style={{ fill: '#fff' }} />
       </svg>
       <span>moquegua<span className="text-sol-500">.info</span></span>
     </Link>
@@ -40,6 +41,7 @@ export function Encabezado() {
             <Siren className="h-4 w-4" aria-hidden="true" /> Emergencias
           </Link>
           <Link href="/registro-proveedor" className="boton hidden !py-2.5 md:inline-flex"><Plus className="h-4 w-4" aria-hidden="true" /> Registra tu negocio</Link>
+          <SelectorTema />
           <Link href="/mi-negocio" aria-label="Mi negocio" className="rounded-full p-2 text-vino-700 hover:bg-arena-100"><CircleUserRound className="h-5 w-5" aria-hidden="true" /></Link>
           <Link href="/#provincias" className="rounded-full bg-arena-100 px-3 py-1.5 text-xs font-semibold text-vino-700 md:hidden">Distritos</Link>
         </div>

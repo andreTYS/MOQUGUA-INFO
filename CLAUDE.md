@@ -76,6 +76,8 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 
 **Negocios reales:** `node dist/importar-osm.js` (dentro del contenedor de la API) los carga desde OpenStreetMap, con atribución ODbL; `borrar` quita los no reclamados. No copiar fichas de Google Maps: sus condiciones lo prohíben.
 
+**Temas:** el visitante elige entre Clásico y tres paletas (`components/SelectorTema.tsx`, `app/temas.css`), guardado en `localStorage`. En componentes usar las variables CSS, no colores fijos.
+
 ## Comandos útiles
 
 ```bash

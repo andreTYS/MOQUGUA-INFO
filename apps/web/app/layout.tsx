@@ -14,7 +14,11 @@ export const viewport: Viewport = { themeColor: '#35101d', viewportFit: 'cover' 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Se aplica antes de pintar para que no parpadee el tema anterior. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}catch(e){}" }} />
+      </head>
       <body className="flex min-h-screen flex-col pb-16 font-sans antialiased md:pb-0">
         <Encabezado />
         <div className="flex-1">{children}</div>

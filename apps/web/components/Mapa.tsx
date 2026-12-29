@@ -20,6 +20,7 @@ export function Mapa({ puntos }: { puntos: Punto[] }) {
         attribution: '&copy; colaboradores de OpenStreetMap',
       }).addTo(mapa);
       const actual = mapa;
+      const color = getComputedStyle(document.documentElement).getPropertyValue('--color-vino-700').trim() || '#6f1d37';
       const capa = L.layerGroup().addTo(actual);
       // Agrupa los pines cercanos según el acercamiento; al tocar un grupo, se acerca.
       const dibujar = () => {
@@ -38,10 +39,10 @@ export function Mapa({ puntos }: { puntos: Punto[] }) {
             const enlace = document.createElement('a');
             enlace.href = `/proveedores/${p.id}`;
             enlace.textContent = p.nombre;
-            L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: '#6f1d37', fillOpacity: 1 }).bindPopup(enlace).addTo(capa);
+            L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).bindPopup(enlace).addTo(capa);
           } else {
             const centro = L.latLngBounds(grupo.map((p) => [p.lat, p.lng] as [number, number])).getCenter();
-            const html = `<span style="display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:#6f1d37;color:#fff;border:2px solid #fff;font-weight:700">${grupo.length}</span>`;
+            const html = `<span style="display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:${color};color:#fff;border:2px solid #fff;font-weight:700">${grupo.length}</span>`;
             L.marker(centro, { icon: L.divIcon({ html, className: '', iconSize: [34, 34] }), title: `${grupo.length} negocios` })
               .on('click', () => actual.setView(centro, Math.min(zoom + 2, 18)))
               .addTo(capa);

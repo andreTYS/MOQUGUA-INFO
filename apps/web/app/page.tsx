@@ -19,9 +19,9 @@ const EXPLORAR = ['bodegas-vitivinicolas', 'pisqueras', 'picanterias', 'hoteles'
 // Rutas temáticas nombradas en el PRD (secc. 4.1 y 5). Las paradas y audio-guías son de Fase 4.
 const RUTAS = [
   { nombre: 'Ruta del Vino y Pisco', Dibujo: Grape, texto: 'Bodegas y pisqueras de los valles.', href: '/directorio?subcategoriaSlug=bodegas-vitivinicolas', fondo: 'from-vino-700 to-vino-900' },
-  { nombre: 'Ruta del Ticsani', Dibujo: Mountain, texto: 'Volcán, altura y pueblos andinos.', href: '/mariscal-nieto/carumas', fondo: 'from-[#6b4a3a] to-[#2e1e17]' },
-  { nombre: 'Playas de Ilo', Dibujo: Waves, texto: 'Puerto, malecón y litoral.', href: '/ilo/ilo', fondo: 'from-[#1d5c6f] to-[#0d2c38]' },
-  { nombre: 'Centro histórico', Dibujo: Landmark, texto: 'Patrimonio de la ciudad de Moquegua.', href: '/mariscal-nieto/moquegua', fondo: 'from-olivo-600 to-[#1f2e14]' },
+  { nombre: 'Ruta del Ticsani', Dibujo: Mountain, texto: 'Volcán, altura y pueblos andinos.', href: '/mariscal-nieto/carumas', fondo: 'from-(--ruta2a) to-(--ruta2b)' },
+  { nombre: 'Playas de Ilo', Dibujo: Waves, texto: 'Puerto, malecón y litoral.', href: '/ilo/ilo', fondo: 'from-(--ruta3a) to-(--ruta3b)' },
+  { nombre: 'Centro histórico', Dibujo: Landmark, texto: 'Patrimonio de la ciudad de Moquegua.', href: '/mariscal-nieto/moquegua', fondo: 'from-olivo-600 to-(--ruta4b)' },
 ];
 
 export default async function HomePage() {
@@ -75,7 +75,7 @@ export default async function HomePage() {
 
   return (
     <main className="space-y-14 md:space-y-20">
-      <section className="relative overflow-hidden bg-gradient-to-b from-vino-900 via-vino-700 to-[#a34a4f] text-white">
+      <section className="relative overflow-hidden portada">
         {foto ? (
           <div className="absolute inset-0 bg-[url(/fotos/portada.jpg)] bg-cover bg-center"><div className="h-full w-full bg-vino-900/60" /></div>
         ) : (

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/fraunces";
+@import "./temas.css";
 
 /* Paleta de los valles de Moquegua: vino, terracota, arena y olivo. */
 @theme {
@@ -19,10 +20,20 @@
   --color-olivo-600: #47632f;
 }
 
-body { background: var(--color-arena-50); color: #24161b; }
+/* Valores del tema por defecto para lo que no cubre la paleta. */
+:root {
+  --texto: #24161b;
+  --portada: linear-gradient(to bottom, #35101d, #6f1d37, #a34a4f);
+  --portada-texto: #fff;
+  --paisaje-sol: #f4c878; --paisaje-1: #8a2846; --paisaje-2: #47632f; --paisaje-3: #1f0a11;
+  --ruta2a: #6b4a3a; --ruta2b: #2e1e17; --ruta3a: #1d5c6f; --ruta3b: #0d2c38; --ruta4b: #1f2e14;
+}
+
+body { background: var(--color-arena-50); color: var(--texto); }
 h1, h2 { font-family: var(--font-display); letter-spacing: -0.015em; }
 :focus-visible { outline: 2px solid var(--color-vino-600); outline-offset: 2px; }
 
+@utility portada { background: var(--portada); color: var(--portada-texto); }
 @utility contenedor { @apply mx-auto w-full max-w-6xl px-5; }
 @utility tarjeta { @apply rounded-2xl border border-arena-200 bg-white; }
 @utility tarjeta-enlace { @apply tarjeta transition hover:-translate-y-0.5 hover:border-vino-600/40 hover:shadow-xl hover:shadow-vino-900/5; }
