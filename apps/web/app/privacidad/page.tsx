@@ -1,7 +1,7 @@
 export const metadata = { title: 'Política de privacidad — moquegua.info' };
 
 const SECCIONES = [
-  ['Responsable', 'Moquegua Info y Moqueguasoft, titulares de moquegua.info. Moqueguasoft desarrolla la aplicación.'],
+  ['Responsable', 'Moquegua Info, titular de moquegua.info.'],
   ['Qué datos recogemos', 'Los que escribes al registrar tu negocio (nombre comercial, categoría, ubicación, descripción, horarios y teléfonos de contacto), y la fecha y dirección IP de tu consentimiento.'],
   ['Para qué los usamos', 'Para publicar y moderar tu ficha en el directorio. Las comunicaciones comerciales solo se envían si marcaste esa opción por separado.'],
   ['Qué se publica', 'Los datos de la ficha aprobada son visibles para cualquier visitante, incluidos tus teléfonos de contacto.'],
@@ -9,7 +9,7 @@ const SECCIONES = [
   ['Cuentas y fotos', 'Si creas una cuenta guardamos tu correo y tu clave cifrada. Las fotos que subas se publican en tu ficha; se les quita la ubicación y otros datos ocultos. Puedes borrarlas cuando quieras.'],
   ['Tu ubicación', 'Solo si das permiso. Se guarda en tu teléfono y se envía al servidor únicamente para ordenar resultados por cercanía; no la asociamos a tu nombre ni la almacenamos.'],
   ['Premios', 'Si reclamas un premio guardamos tu WhatsApp y el código para que el negocio pueda entregarlo.'],
-  ['Tus derechos', 'Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO, Ley N° 29733), así como retirar tu consentimiento, escribiendo a Moquegua Info o a Moqueguasoft.'],
+  ['Tus derechos', 'Puedes pedir acceso, rectificación, cancelación u oposición (derechos ARCO, Ley N° 29733), así como retirar tu consentimiento, escribiendo a Moquegua Info.'],
 ];
 
 export default function PrivacidadPage() {

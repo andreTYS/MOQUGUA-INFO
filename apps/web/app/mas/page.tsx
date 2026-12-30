@@ -30,7 +30,7 @@ export default function MasPage() {
           </ul>
         </section>
       ))}
-      <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-neutral-500"><BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> © 2026 Moquegua Info y Moqueguasoft · Desarrollado por Moqueguasoft</p>
+      <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-neutral-500"><BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> © 2026 Moquegua Info · Desarrollado por Moqueguasoft</p>
     </main>
   );
 }

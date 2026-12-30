@@ -14,7 +14,7 @@ export function Pie() {
         <Columna titulo="Provincias" enlaces={TAXONOMIA_TERRITORIAL.map((p) => [`/directorio?provinciaSlug=${p.slug}`, p.nombre])} />
         <Columna titulo="Plataforma" enlaces={[['/registro-proveedor', 'Registra tu negocio'], ['/mi-negocio', 'Mi negocio (ingresar)'], ['/solicitar', 'Pide un servicio'], ['/categorias', 'Todas las categorías'], ['/articulos', 'Cultura e historia'], ['/mapa', 'Mapa de negocios'], ['/agenda', 'Agenda de eventos'], ['/trivia', 'Trivia Moquegua'], ['/emergencias', 'Emergencias'], ['/privacidad', 'Política de privacidad'], ['/mis-datos', 'Mis datos personales'], ['/creditos', 'Créditos']]} />
       </div>
-      <p className="border-t border-white/10 py-5 text-center text-xs opacity-60">© 2026 Moquegua Info y Moqueguasoft · Desarrollado por Moqueguasoft</p>
+      <p className="border-t border-white/10 py-5 text-center text-xs opacity-60">© 2026 Moquegua Info · Desarrollado por Moqueguasoft</p>
     </footer>
   );
 }

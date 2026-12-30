@@ -6,7 +6,7 @@ Contexto de arquitectura y estado del proyecto para quien (persona o sesión de 
 
 Plataforma Regional Integral para Moquegua, Perú — directorio de oficios/comercios/turismo + hub cultural (historia, clima, noticias) + gamificación + pagos, por fases. PRD completo en [`docs/PRD.md`](./docs/PRD.md) (y el PDF original en `docs/PRD.pdf`).
 
-La app es de **Moquegua Info y Moqueguasoft**; la desarrolla Moqueguasoft (así se muestra en el sitio). Arquitecto: André. Decisiones ya tomadas con él (no volver a preguntar salvo que algo cambie):
+El titular y responsable legal es **Moquegua Info**; Moqueguasoft solo desarrolla la app (así se muestra en el sitio). Arquitecto: André. Decisiones ya tomadas con él (no volver a preguntar salvo que algo cambie):
 
 - **Stack**: el recomendado por el PRD (Next.js + NestJS + PostgreSQL/PostGIS), NO su stack habitual PHP/MySQL.
 - **Alcance actual**: Fase 1 completa del roadmap del PRD (sección 8, meses 1-3) — directorio + taxonomía territorial + Hub Cultural inicial + CRM base + panel admin esencial. Fases 2-4 (pagos, gamificación, IA) son trabajo futuro, con los tipos ya modelados en `packages/shared` para no romper contratos luego.
