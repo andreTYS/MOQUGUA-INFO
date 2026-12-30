@@ -6,7 +6,7 @@ export class JuegosTransporte1798600000000 implements MigrationInterface {
   name = 'JuegosTransporte1798600000000';
 
   async up(q: QueryRunner): Promise<void> {
-    await q.query(`CREATE TABLE "preguntas" (${BASE}, "enunciado" character varying NOT NULL, "opciones" jsonb NOT NULL, "correcta" integer NOT NULL, "imagen" character varying, "credito" character varying, "video" character varying, "activa" boolean NOT NULL DEFAULT true, CONSTRAINT "PK_preguntas_id" PRIMARY KEY ("id"))`);
+    await q.query(`CREATE TABLE "preguntas" (${BASE}, "enunciado" character varying NOT NULL, "opciones" jsonb NOT NULL, "correcta" integer NOT NULL, "fotos" jsonb, "imagen" character varying, "credito" character varying, "video" character varying, "activa" boolean NOT NULL DEFAULT true, CONSTRAINT "PK_preguntas_id" PRIMARY KEY ("id"))`);
     await q.query(`CREATE TABLE "premios" (${BASE}, "titulo" character varying NOT NULL, "negocio" character varying NOT NULL, "condiciones" text NOT NULL, "cantidad" integer NOT NULL, "vence_el" date, "activo" boolean NOT NULL DEFAULT true, CONSTRAINT "PK_premios_id" PRIMARY KEY ("id"))`);
     await q.query(`CREATE TABLE "canjes" (${BASE}, "premio_id" uuid NOT NULL, "codigo" character varying NOT NULL, "whatsapp" character varying NOT NULL, "entregado" boolean NOT NULL DEFAULT false, CONSTRAINT "UQ_canjes_premio_whatsapp" UNIQUE ("premio_id", "whatsapp"), CONSTRAINT "PK_canjes_id" PRIMARY KEY ("id"))`);
     await q.query(`CREATE UNIQUE INDEX "IDX_canjes_codigo" ON "canjes" ("codigo")`);

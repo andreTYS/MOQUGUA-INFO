@@ -142,8 +142,10 @@ export async function cambiar2fa(f: FormData) {
 }
 
 export async function crearPregunta(f: FormData) {
-  const foto = f.get('foto');
-  if (foto instanceof File && foto.size === 0) f.delete('foto');
+  for (const clave of ['foto', 'foto0', 'foto1', 'foto2']) {
+    const archivo = f.get(clave);
+    if (archivo instanceof File && archivo.size === 0) f.delete(clave);
+  }
   // Los campos internos de Next no se reenvían a la API.
   for (const clave of [...f.keys()]) if (clave.startsWith('$')) f.delete(clave);
   await apiAdmin('/admin/preguntas', { method: 'POST', body: f });

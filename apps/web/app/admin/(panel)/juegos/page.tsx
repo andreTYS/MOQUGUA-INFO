@@ -46,9 +46,12 @@ export default async function JuegosAdminPage() {
         <h2 className="text-2xl font-semibold text-vino-900">Preguntas</h2>
         <form action={crearPregunta} className="tarjeta mt-4 grid gap-3 p-4 sm:grid-cols-2">
           <input name="enunciado" required minLength={5} placeholder="Pregunta" aria-label="Pregunta" className="campo sm:col-span-2" />
-          <input name="opcion0" required placeholder="Opción 1" aria-label="Opción 1" className="campo" />
-          <input name="opcion1" required placeholder="Opción 2" aria-label="Opción 2" className="campo" />
-          <input name="opcion2" placeholder="Opción 3 (opcional)" aria-label="Opción 3" className="campo" />
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="space-y-1">
+              <input name={`opcion${n}`} required={n < 2} placeholder={`Opción ${n + 1}${n === 2 ? ' (opcional)' : ''}`} aria-label={`Opción ${n + 1}`} className="campo" />
+              <label className="block text-xs text-neutral-500">Foto de la opción (para responder tocando)<input name={`foto${n}`} type="file" accept="image/*" className="campo mt-1" /></label>
+            </div>
+          ))}
           <select name="correcta" aria-label="Respuesta correcta" className="campo"><option value="0">Correcta: opción 1</option><option value="1">Correcta: opción 2</option><option value="2">Correcta: opción 3</option></select>
           <label className="text-sm">Foto (hasta 5 MB)<input name="foto" type="file" accept="image/*" className="campo mt-1" /></label>
           <label className="text-sm">o video (YouTube o .mp4)<input name="video" type="url" placeholder="https://..." className="campo mt-1" /></label>

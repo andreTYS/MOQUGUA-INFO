@@ -15,9 +15,7 @@ export default async function TransportePage({ searchParams }: { searchParams: P
   );
   const [lat, lng] = ((await searchParams).destino ?? '').split(',').map(Number);
   return (
-    <main className="contenedor max-w-3xl py-5">
-      <h1 className="text-2xl font-semibold text-vino-900 md:text-3xl">¿Cómo llego?</h1>
-      <p className="mt-1 mb-4 text-sm text-neutral-600">Marca de dónde sales y a dónde vas; te decimos qué combi tomar.</p>
+    <main>
       <Transporte lineas={lineas} lugares={lugares} destinoInicial={Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : undefined} />
     </main>
   );

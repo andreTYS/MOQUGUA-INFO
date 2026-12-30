@@ -1,5 +1,7 @@
 // Se cargan solo si no hay ninguna pregunta. Fotos en apps/web/public (ver CREDITOS.md).
-export const PREGUNTAS_INICIALES: { enunciado: string; opciones: string[]; correcta: number; imagen?: string; credito?: string }[] = [
+export const PREGUNTAS_INICIALES: { enunciado: string; opciones: string[]; correcta: number; imagen?: string; credito?: string; fotos?: string[] }[] = [
+  { enunciado: 'Toca el puente colgante de Moquegua', opciones: ['Foto 1', 'Foto 2', 'Foto 3'], correcta: 1, fotos: ['/juegos/pileta.webp', '/juegos/puente.webp', '/juegos/barrios.webp'], credito: 'Wikimedia Commons: Ibrehaut y MOQUEGUA EVENTOS' },
+  { enunciado: '¿Cuál es la pileta de la Plaza de Armas?', opciones: ['Foto 1', 'Foto 2', 'Foto 3'], correcta: 2, fotos: ['/juegos/fachada.webp', '/juegos/mirador.webp', '/juegos/pileta.webp'], credito: 'Wikimedia Commons: Ibrehaut y Dtarazona' },
   { enunciado: '¿En qué plaza está esta pileta de fierro?', opciones: ['Plaza de Armas de Moquegua', 'Plaza de Omate', 'Plaza de Ilo'], correcta: 0, imagen: '/fotos/plaza.webp', credito: 'Ibrehaut, CC BY-SA 4.0' },
   { enunciado: '¿Qué ciudad se ve desde este mirador?', opciones: ['Ilo', 'Moquegua', 'Torata'], correcta: 1, imagen: '/fotos/ciudad.webp', credito: 'Dtarazona, CC BY-SA 3.0' },
   { enunciado: '¿Cuántas provincias tiene la región Moquegua?', opciones: ['Dos', 'Tres', 'Cinco'], correcta: 1 },

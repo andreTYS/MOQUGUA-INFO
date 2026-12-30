@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { Gift, Play } from 'lucide-react';
+import { Check, Gift, Play, X } from 'lucide-react';
+import { Confeti } from './Confeti';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 export interface Premio { id: string; titulo: string; negocio: string; condiciones: string; venceEl: string | null; quedan: number }
-interface Pregunta { enunciado: string; opciones: string[]; imagen?: string | null; credito?: string | null; video?: string | null }
+interface Pregunta { enunciado: string; opciones: string[]; fotos?: string[] | null; imagen?: string | null; credito?: string | null; video?: string | null }
 
 async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   const r = await fetch(`${API_URL}${ruta}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo ?? {}) });
@@ -14,6 +15,8 @@ async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   if (!r.ok) throw new Error([datos.message].flat()[0] ?? 'No se pudo');
   return datos as T;
 }
+
+const foto = (f: string) => (f.startsWith('/') ? f : `${API_URL}/fotos/${f}`);
 
 function Video({ url }: { url: string }) {
   const youtube = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/.exec(url)?.[1];
@@ -85,7 +88,8 @@ export function Juego({ premios }: { premios: Premio[] }) {
     const gano = puntos === preguntas.length && preguntas.length === 5;
     return (
       <div className="tarjeta space-y-4 p-6 text-center">
-        <p className="font-display text-4xl font-semibold text-vino-900">{puntos} / {preguntas.length}</p>
+        {puntos >= 4 && <Confeti />}
+        <p className="acierto font-display text-6xl font-semibold text-vino-900">{puntos} / {preguntas.length}</p>
         <p className="text-neutral-600">{gano ? '¡Conoces Moquegua!' : premios.length ? 'Acierta las 5 para ganar un premio.' : 'Vuelve a intentarlo.'}</p>
         {codigo ? (
           <div className="rounded-2xl bg-sol-300/30 p-4">
@@ -113,7 +117,7 @@ export function Juego({ premios }: { premios: Premio[] }) {
       {p.video ? <Video key={p.video} url={p.video} /> : p.imagen ? (
         <figure className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.imagen.startsWith('/') ? p.imagen : `${API_URL}/fotos/${p.imagen}`} alt="Foto de la pregunta" className="aspect-[4/3] w-full object-cover" />
+          <img src={foto(p.imagen)} alt="Foto de la pregunta" className="aspect-[4/3] w-full object-cover" />
           {p.credito && <figcaption className="absolute right-0 bottom-0 bg-black/60 px-2 py-0.5 text-[10px] text-white">{p.credito}</figcaption>}
         </figure>
       ) : null}
@@ -121,19 +125,40 @@ export function Juego({ premios }: { premios: Premio[] }) {
         <div className="flex gap-1" aria-hidden="true">{preguntas.map((_, n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= i ? 'bg-vino-700' : 'bg-arena-200'}`} />)}</div>
         <p className="rotulo mt-4">Pregunta {i + 1} de {preguntas.length}</p>
         <h2 className="mt-1 text-xl font-semibold">{p.enunciado}</h2>
-        <div className="mt-4 space-y-2">
-          {p.opciones.map((texto, n) => (
-            <button
-              key={n}
-              type="button"
-              disabled={elegida !== undefined}
-              onClick={() => responder(n)}
-              className={`w-full rounded-2xl border p-4 text-left font-medium ${correcta === undefined ? (n === elegida ? 'border-vino-600' : 'border-arena-200') : n === correcta ? 'border-olivo-600 bg-olivo-600/15' : n === elegida ? 'border-red-600 bg-red-50' : 'border-arena-200 opacity-60'}`}
-            >
-              {texto}
-            </button>
-          ))}
+        <div className={p.fotos ? 'mt-4 grid grid-cols-2 gap-2' : 'mt-4 space-y-2'}>
+          {p.opciones.map((texto, n) => {
+            const respondida = correcta !== undefined;
+            const esta = respondida && n === correcta ? 'acierto' : respondida && n === elegida ? 'fallo' : '';
+            const borde = !respondida ? (n === elegida ? 'border-vino-600' : 'border-arena-200') : esta === 'acierto' ? 'border-olivo-600 bg-olivo-600/15' : esta === 'fallo' ? 'border-red-600 bg-red-50' : 'border-arena-200 opacity-50';
+            return (
+              <button
+                key={`${i}-${n}`}
+                type="button"
+                disabled={elegida !== undefined}
+                onClick={() => responder(n)}
+                aria-label={p.fotos ? texto : undefined}
+                className={`relative transition active:scale-95 ${borde} ${esta} ${p.fotos ? 'overflow-hidden rounded-2xl border-4' : 'flex w-full items-center gap-3 rounded-2xl border p-3 text-left font-medium'}`}
+              >
+                {p.fotos ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={foto(p.fotos[n])} alt="" className="aspect-square w-full object-cover" />
+                ) : (
+                  <>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-vino-50 font-bold text-vino-700">{'ABCD'[n]}</span>
+                    <span className="flex-1">{texto}</span>
+                  </>
+                )}
+                {(esta === 'acierto' || esta === 'fallo') && (
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${esta === 'acierto' ? 'bg-[#0f7a4c]' : 'bg-[#c62828]'} ${p.fotos ? 'absolute top-2 right-2' : ''}`}>
+                    {esta === 'acierto' ? <Check className="h-5 w-5" aria-label="Correcta" /> : <X className="h-5 w-5" aria-label="Incorrecta" />}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
+        {p.fotos && p.credito && <p className="mt-2 text-[10px] text-neutral-500">{p.credito}</p>}
+        {correcta !== undefined && elegida === correcta && <Confeti key={i} />}
         {aviso && <p role="alert" className="mt-3 text-sm text-red-700">{aviso}</p>}
         {correcta !== undefined && (
           <button type="button" onClick={() => { setI(i + 1); setElegida(undefined); setCorrecta(undefined); }} className="boton mt-4 w-full">Siguiente</button>

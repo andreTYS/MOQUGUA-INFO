@@ -13,6 +13,10 @@ export class PreguntaEntity extends BaseEntity {
   @Column('int')
   correcta!: number;
 
+  // Una foto por opción: se responde tocando la imagen.
+  @Column({ type: 'jsonb', nullable: true })
+  fotos!: string[] | null;
+
   @Column({ type: 'varchar', nullable: true })
   imagen!: string | null;
 

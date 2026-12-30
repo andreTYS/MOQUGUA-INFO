@@ -1,5 +1,5 @@
-import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpException, Ip, NotFoundException, OnModuleInit, Param, ParseUUIDPipe, Patch, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpException, Ip, NotFoundException, OnModuleInit, Param, ParseUUIDPipe, Patch, Post, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Transform } from 'class-transformer';
@@ -132,13 +132,13 @@ export class JuegosController implements OnModuleInit {
     const todas = await this.preguntas.findBy({ activa: true });
     // Primero las que tienen foto o video, en orden al azar.
     const elegidas = todas
-      .map((p) => ({ p, orden: Math.random() + (p.imagen || p.video ? 0 : 0.6) }))
+      .map((p) => ({ p, orden: Math.random() + (p.imagen || p.video || p.fotos ? 0 : 0.6) }))
       .sort((a, b) => a.orden - b.orden)
       .slice(0, POR_PARTIDA)
       .map(({ p }) => p);
     const id = randomUUID();
     this.partidas.set(id, { preguntas: elegidas, respondidas: new Set(), aciertos: 0, creada: ahora, reclamado: false });
-    return { id, preguntas: elegidas.map(({ enunciado, opciones, imagen, credito, video }) => ({ enunciado, opciones, imagen, credito, video })) };
+    return { id, preguntas: elegidas.map(({ enunciado, opciones, fotos, imagen, credito, video }) => ({ enunciado, opciones, fotos, imagen, credito, video })) };
   }
 
   private partida(id: string) {
@@ -200,12 +200,26 @@ export class JuegosController implements OnModuleInit {
   @Post('admin/preguntas')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('super_admin', 'operador', 'editor')
-  @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
-  async crearPregunta(@Body() dto: PreguntaDto, @UploadedFile() foto?: { buffer: Buffer }) {
+  @UseInterceptors(FileFieldsInterceptor(['foto', 'foto0', 'foto1', 'foto2'].map((name) => ({ name, maxCount: 1 })), { limits: { fileSize: 5 * 1024 * 1024, files: 4 } }))
+  async crearPregunta(@Body() dto: PreguntaDto, @UploadedFiles() archivos: Partial<Record<string, { buffer: Buffer }[]>> = {}) {
     const opciones = [dto.opcion0, dto.opcion1, dto.opcion2].filter((o): o is string => !!o);
     if (dto.correcta >= opciones.length) throw new BadRequestException('La respuesta correcta no existe');
-    const imagen = foto ? await guardarFoto(foto.buffer) : null;
-    await this.preguntas.save(this.preguntas.create({ enunciado: dto.enunciado, opciones, correcta: dto.correcta, imagen, credito: dto.credito || null, video: dto.video ?? null }));
+    const porOpcion = opciones.map((_, n) => archivos[`foto${n}`]?.[0]);
+    if (porOpcion.some(Boolean) && !porOpcion.every(Boolean)) throw new BadRequestException('Pon foto a todas las opciones o a ninguna');
+    const guardadas: string[] = [];
+    const guardar = async (f: { buffer: Buffer }) => {
+      const nombre = await guardarFoto(f.buffer);
+      guardadas.push(nombre);
+      return nombre;
+    };
+    try {
+      const imagen = archivos.foto?.[0] ? await guardar(archivos.foto[0]) : null;
+      const fotos = porOpcion[0] ? await Promise.all(porOpcion.map((f) => guardar(f!))) : null;
+      await this.preguntas.save(this.preguntas.create({ enunciado: dto.enunciado, opciones, correcta: dto.correcta, fotos, imagen, credito: dto.credito || null, video: dto.video ?? null }));
+    } catch (error) {
+      await Promise.all(guardadas.map(borrarArchivo));
+      throw error;
+    }
   }
 
   @Delete('admin/preguntas/:id')
@@ -213,7 +227,7 @@ export class JuegosController implements OnModuleInit {
   @Roles('super_admin', 'operador', 'editor')
   async borrarPregunta(@Param('id', ParseUUIDPipe) id: string) {
     const p = await this.preguntas.findOneBy({ id });
-    if (p?.imagen) await borrarArchivo(p.imagen);
+    await Promise.all([p?.imagen, ...(p?.fotos ?? [])].map((f) => f && borrarArchivo(f)));
     await this.preguntas.delete(id);
   }
 

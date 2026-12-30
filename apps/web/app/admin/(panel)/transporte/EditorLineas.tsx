@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { TAXONOMIA_TERRITORIAL, type Coordenada, type LineaTransporte } from '@moqugua/shared';
+import { useEffect, useMemo, useState } from 'react';
+import { TAXONOMIA_TERRITORIAL, distanciaMetros, type Coordenada, type LineaTransporte } from '@moqugua/shared';
 import { MapaLineas } from '@/components/MapaLineas';
 import { borrarLinea, guardarLinea } from '../../acciones';
 
@@ -14,10 +14,38 @@ export function EditorLineas({ lineas }: { lineas: LineaTransporte[] }) {
   const [encuadre, setEncuadre] = useState<Coordenada[]>();
   const [aviso, setAviso] = useState('');
 
+  const [grabando, setGrabando] = useState(false);
+
+  // Se anota un punto cada 50 m mientras se viaja en la combi; la pantalla queda encendida.
+  useEffect(() => {
+    if (!grabando) return;
+    let pantalla: WakeLockSentinel | undefined;
+    navigator.wakeLock?.request('screen').then((p) => { pantalla = p; }, () => {});
+    const gps = navigator.geolocation.watchPosition(
+      ({ coords }) => {
+        if (coords.accuracy > 40) return;
+        const nuevo: Coordenada = [+coords.latitude.toFixed(5), +coords.longitude.toFixed(5)];
+        setPuntos((l) => (l.length && distanciaMetros(l[l.length - 1], nuevo) < 50 ? l : [...l, nuevo]));
+        setEncuadre([nuevo]);
+      },
+      (error) => {
+        // Una pérdida momentánea de señal no corta la grabación; sin permiso, sí.
+        if (error.code !== error.PERMISSION_DENIED) return;
+        setAviso('No se pudo usar el GPS. Revisa el permiso de ubicación.');
+        setGrabando(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 2000 },
+    );
+    return () => {
+      navigator.geolocation.clearWatch(gps);
+      void pantalla?.release();
+    };
+  }, [grabando]);
+
   const trazos = useMemo(() => [{ puntos, color: datos.color }], [puntos, datos.color]);
   const marcas = useMemo(() => puntos.map((punto, n) => ({ punto, texto: `Punto ${n + 1}`, color: datos.color })), [puntos, datos.color]);
   const cambiar = (c: Partial<typeof NUEVA>) => setDatos((d) => ({ ...d, ...c }));
-  const limpiar = () => { setId(null); setDatos(NUEVA); setPuntos([]); };
+  const limpiar = () => { setGrabando(false); setId(null); setDatos(NUEVA); setPuntos([]); };
 
   function editar(l: LineaTransporte) {
     setId(l.id);
@@ -38,7 +66,8 @@ export function EditorLineas({ lineas }: { lineas: LineaTransporte[] }) {
   return (
     <div className="mt-4 space-y-4">
       <MapaLineas trazos={trazos} marcas={marcas} encuadre={encuadre} alTocar={(p) => setPuntos((l) => [...l, p])} />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => { setAviso(''); setGrabando((g) => !g); }} className="boton">{grabando ? 'Detener grabación' : 'Grabar mientras viajo'}</button>
         <button type="button" onClick={() => setPuntos((l) => l.slice(0, -1))} disabled={!puntos.length} className="boton-suave">Deshacer punto</button>
         <button type="button" onClick={limpiar} className="boton-suave">Nueva línea</button>
         <span className="text-sm text-neutral-500">{puntos.length} puntos</span>
@@ -51,8 +80,8 @@ export function EditorLineas({ lineas }: { lineas: LineaTransporte[] }) {
         <label className="flex items-center gap-2 text-sm">Color <input type="color" value={datos.color} onChange={(e) => cambiar({ color: e.target.value })} className="h-10 w-16" /></label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={datos.idaYVuelta} onChange={(e) => cambiar({ idaYVuelta: e.target.checked })} /> Regresa por el mismo recorrido</label>
         <button className="boton sm:col-span-2">{id ? 'Guardar cambios' : 'Crear línea'}</button>
-        {aviso && <p role="status" className="text-sm sm:col-span-2">{aviso}</p>}
       </form>
+      {aviso && <p role="status" className="text-sm font-semibold">{aviso}</p>}
       <ul className="tarjeta divide-y divide-arena-200">
         {lineas.map((l) => (
           <li key={l.id} className="flex items-center gap-3 p-4 text-sm">
