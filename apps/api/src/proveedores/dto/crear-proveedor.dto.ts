@@ -8,12 +8,12 @@ import {
   MinLength,
   IsLatitude,
   IsLongitude,
-  IsObject,
+  IsUrl,
   IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
-import type { CanalContacto, MetodoPago } from '@moqugua/shared';
+import type { MetodoPago } from '@moqugua/shared';
 
 import { HorarioDto } from './horario.dto.js';
 
@@ -23,6 +23,18 @@ class CoordenadasDto {
 
   @IsLongitude()
   lng!: number;
+}
+
+class ContactoDto {
+  @IsOptional() @IsString() @MaxLength(20)
+  whatsapp?: string;
+
+  @IsOptional() @IsString() @MaxLength(20)
+  telefono?: string;
+
+  // Solo http(s): nunca enlaces "javascript:".
+  @IsOptional() @IsUrl({ protocols: ['http', 'https'], require_protocol: true }) @MaxLength(200)
+  sitioWeb?: string;
 }
 
 export class CrearProveedorDto {
@@ -73,8 +85,9 @@ export class CrearProveedorDto {
   metodosPagoAceptados?: MetodoPago[];
 
   @IsOptional()
-  @IsObject()
-  contacto?: CanalContacto;
+  @ValidateNested()
+  @Type(() => ContactoDto)
+  contacto?: ContactoDto;
 
   // Cuenta opcional para editar la ficha y subir fotos después.
   @IsOptional()
@@ -90,6 +103,10 @@ export class CrearProveedorDto {
   // Ley N° 29733: sin aceptar la política de privacidad no hay registro.
   @Equals(true, { message: 'Debes aceptar la política de privacidad' })
   aceptaPrivacidad!: boolean;
+
+  // Condiciones del servicio: se leen antes de llegar al formulario.
+  @Equals(true, { message: 'Debes aceptar las condiciones del servicio' })
+  aceptaCondiciones!: boolean;
 
   // Opt-in separado para comunicaciones comerciales.
   @IsOptional()

@@ -13,6 +13,8 @@ import { SolicitudesModule } from './solicitudes/solicitudes.module.js';
 import { CuentasModule } from './cuentas/cuentas.module.js';
 import { AtencionModule } from './atencion/atencion.module.js';
 import { CrmModule } from './crm/crm.module.js';
+import { JuegosModule } from './juegos/juegos.module.js';
+import { TransporteModule } from './transporte/transporte.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { typeOrmConfig } from './config/typeorm.config.js';
@@ -33,6 +35,8 @@ import { typeOrmConfig } from './config/typeorm.config.js';
     AtencionModule,
     CuentasModule,
     SolicitudesModule,
+    JuegosModule,
+    TransporteModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -42,7 +42,8 @@ export function FormularioRegistro() {
           horariosAtencion: texto('horariosAtencion'),
           horario: leerHorario(f) ?? undefined,
           metodosPagoAceptados: f.getAll('pago'),
-          contacto: { whatsapp: texto('whatsapp'), telefono: texto('telefono') },
+          contacto: { whatsapp: texto('whatsapp'), telefono: texto('telefono'), sitioWeb: conProtocolo(texto('sitioWeb')) },
+          aceptaCondiciones: true,
           correo: texto('correo'),
           password: texto('password'),
           aceptaPrivacidad: f.get('privacidad') === 'on',
@@ -119,6 +120,7 @@ export function FormularioRegistro() {
         >
           {punto ? <><Check className="h-4 w-4" aria-hidden="true" /> Ubicación guardada</> : <><LocateFixed className="h-4 w-4" aria-hidden="true" /> Estoy en mi negocio: usar mi ubicación</>}
         </button>
+        <Campo texto="Página web o Facebook (opcional)"><input name="sitioWeb" inputMode="url" maxLength={190} className="campo" placeholder="facebook.com/tunegocio" /></Campo>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo texto="WhatsApp"><input name="whatsapp" type="tel" required className="campo" placeholder="9XXXXXXXX" /></Campo>
           <Campo texto="Teléfono (opcional)"><input name="telefono" type="tel" className="campo" /></Campo>
@@ -144,6 +146,9 @@ export function FormularioRegistro() {
     </form>
   );
 }
+
+// La gente escribe "mitienda.com" sin "https://".
+const conProtocolo = (url?: string) => (url && !/^https?:\/\//i.test(url) ? `https://${url}` : url);
 
 function Campo({ texto, children }: { texto: string; children: React.ReactNode }) {
   return (

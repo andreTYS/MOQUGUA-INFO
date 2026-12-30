@@ -5,7 +5,9 @@ import { CircleUserRound, Plus, Siren } from 'lucide-react';
 const ENLACES = [
   { href: '/directorio', texto: 'Directorio' },
   { href: '/categorias', texto: 'Categorías' },
+  { href: '/transporte', texto: 'Combis' },
   { href: '/mapa', texto: 'Mapa' },
+  { href: '/trivia', texto: 'Jugar' },
   { href: '/agenda', texto: 'Agenda' },
   { href: '/articulos', texto: 'Cultura' },
 ];
@@ -40,7 +42,7 @@ export function Encabezado() {
           <Link href="/registro-proveedor" className="boton hidden whitespace-nowrap !py-2.5 lg:inline-flex"><Plus className="h-4 w-4" aria-hidden="true" /> <span className="xl:hidden">Registrar</span><span className="hidden xl:inline">Registra tu negocio</span></Link>
           <SelectorTema />
           <Link href="/mi-negocio" aria-label="Mi negocio" className="rounded-full p-2 text-vino-700 hover:bg-arena-100"><CircleUserRound className="h-5 w-5" aria-hidden="true" /></Link>
-          <Link href="/#provincias" className="rounded-full bg-arena-100 px-3 py-1.5 text-xs font-semibold text-vino-700 max-[399px]:hidden lg:hidden">Distritos</Link>
+          <Link href="/emergencias" aria-label="Emergencias" className="rounded-full bg-red-50 p-2 text-red-700 lg:hidden"><Siren className="h-5 w-5" aria-hidden="true" /></Link>
         </div>
       </div>
     </header>

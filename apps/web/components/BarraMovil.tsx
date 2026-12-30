@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { House, Landmark, LayoutGrid, Plus, Siren } from 'lucide-react';
+import { Bus, Gamepad2, House, LayoutGrid, Menu } from 'lucide-react';
 
 const ITEMS = [
   { href: '/', texto: 'Inicio', Icono: House },
   { href: '/directorio', texto: 'Directorio', Icono: LayoutGrid },
-  { href: '/registro-proveedor', texto: 'Registrar', Icono: Plus, central: true },
-  { href: '/articulos', texto: 'Cultura', Icono: Landmark },
-  { href: '/emergencias', texto: 'SOS', Icono: Siren },
+  { href: '/transporte', texto: 'Cómo llego', Icono: Bus, central: true },
+  { href: '/trivia', texto: 'Jugar', Icono: Gamepad2 },
+  { href: '/mas', texto: 'Más', Icono: Menu },
 ];
 
 // Navegación inferior, al alcance del pulgar (PRD secc. 7: mobile-first).

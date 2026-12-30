@@ -140,3 +140,51 @@ export async function cambiar2fa(f: FormData) {
   }
   redirect(`/admin/seguridad${mal ? '?error=1' : ''}`);
 }
+
+export async function crearPregunta(f: FormData) {
+  const foto = f.get('foto');
+  if (foto instanceof File && foto.size === 0) f.delete('foto');
+  // Los campos internos de Next no se reenvían a la API.
+  for (const clave of [...f.keys()]) if (clave.startsWith('$')) f.delete(clave);
+  await apiAdmin('/admin/preguntas', { method: 'POST', body: f });
+  revalidatePath('/admin/juegos');
+}
+
+export async function borrarPregunta(f: FormData) {
+  await apiAdmin(`/admin/preguntas/${texto(f, 'id')}`, { method: 'DELETE' });
+  revalidatePath('/admin/juegos');
+}
+
+export async function crearPremio(f: FormData) {
+  await apiAdmin('/admin/premios', {
+    method: 'POST',
+    body: JSON.stringify({ titulo: texto(f, 'titulo'), negocio: texto(f, 'negocio'), condiciones: texto(f, 'condiciones'), cantidad: Number(texto(f, 'cantidad')), venceEl: texto(f, 'venceEl') || undefined }),
+  });
+  revalidatePath('/admin/juegos');
+}
+
+export async function alternarPremio(f: FormData) {
+  await apiAdmin(`/admin/premios/${texto(f, 'id')}/alternar`, { method: 'PATCH' });
+  revalidatePath('/admin/juegos');
+}
+
+export async function entregarCanje(f: FormData) {
+  await apiAdmin(`/admin/canjes/${texto(f, 'id')}/entregado`, { method: 'PATCH' });
+  revalidatePath('/admin/juegos');
+}
+
+export async function guardarLinea(id: string | null, linea: unknown): Promise<boolean> {
+  try {
+    await apiAdmin(id ? `/admin/lineas/${id}` : '/admin/lineas', { method: id ? 'PUT' : 'POST', body: JSON.stringify(linea) });
+  } catch (error) {
+    if (error && typeof error === 'object' && 'digest' in error) throw error;
+    return false;
+  }
+  revalidatePath('/admin/transporte');
+  return true;
+}
+
+export async function borrarLinea(id: string) {
+  await apiAdmin(`/admin/lineas/${id}`, { method: 'DELETE' });
+  revalidatePath('/admin/transporte');
+}

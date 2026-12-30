@@ -1,5 +1,5 @@
 // Modo sin conexión parcial (PRD secc. 7): primero la red; si no hay señal, la copia guardada.
-const CACHE = 'moqugua-v2';
+const CACHE = 'moqugua-v3';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.add('/emergencias')));

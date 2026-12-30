@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Se aplica antes de pintar para que no parpadee el tema anterior. */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}catch(e){}" }} />
       </head>
-      <body className="flex min-h-screen flex-col pb-16 font-sans antialiased lg:pb-0">
+      <body className="flex min-h-screen flex-col pb-24 font-sans antialiased lg:pb-0">
         <Encabezado />
         <div className="flex-1">{children}</div>
         <Pie />

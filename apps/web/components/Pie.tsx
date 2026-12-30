@@ -4,7 +4,7 @@ import { Logo } from './Encabezado';
 
 export function Pie() {
   return (
-    <footer className="mt-24 pie">
+    <footer className="pie mt-24 hidden lg:block">
       <div className="contenedor grid gap-10 py-14 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo claro />

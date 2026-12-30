@@ -7,3 +7,4 @@ export * from './categorias.ts';
 export * from './usuario.ts';
 export * from './horario.ts';
 export * from './busqueda.ts';
+export * from './rutas.ts';

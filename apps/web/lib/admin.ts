@@ -12,7 +12,7 @@ export async function apiAdmin<T>(ruta: string, init: RequestInit = {}): Promise
   const res = await fetch(`${API_URL}${ruta}`, {
     ...init,
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    headers: { ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${token}` },
   });
   if (res.status === 401 || res.status === 403) redirect('/admin/ingresar');
   if (!res.ok) throw new Error(`Error ${res.status} en ${ruta}`);

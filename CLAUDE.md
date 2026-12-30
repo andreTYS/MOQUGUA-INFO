@@ -78,6 +78,10 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 
 **Portada:** dos fotos reales de Wikimedia Commons que se turnan (`components/FondoPortada.tsx`, créditos obligatorios en `public/fotos/CREDITOS.md`).
 
+**Observaciones (dic. 2026):** `/condiciones` obligatorias antes del registro (texto preliminar, falta revisión legal); "Cerca de ti" por GPS en la portada; trivia con fotos/video y premios de negocios (`apps/api/src/juegos/`, `/admin/juegos`; la respuesta se valida en el servidor); líneas de combi que el equipo dibuja en `/admin/transporte` y "¿Cómo llego?" en `/transporte` (cálculo en `packages/shared/src/rutas.ts`, sin datos reales todavía). Migración `JuegosTransporte`.
+
+**Diseño de app:** en celular y tablet no hay pie de página; la barra inferior es Inicio, Directorio, Cómo llego, Jugar y Más (`/mas`).
+
 **Temas:** el visitante elige entre 10 temas, dos oscuros (`components/SelectorTema.tsx`; `app/temas.css` y `lib/temas.ts` se generan con `python3 scripts/temas.py`), guardado en `localStorage`. En componentes usar las variables CSS, no colores fijos.
 
 ## Comandos útiles

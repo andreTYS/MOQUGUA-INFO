@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
-import { BadgeCheck, Globe, Navigation, Phone } from 'lucide-react';
+import { BadgeCheck, Globe, Bus, Navigation, Phone } from 'lucide-react';
 import { Resenas, type Resena } from '@/components/Resenas';
 import { EstadoHorario } from '@/components/EstadoHorario';
 import { ReportarDato } from '@/components/ReportarDato';
@@ -73,6 +73,9 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
           <h2 className="text-lg font-semibold">Contacto</h2>
           {p.contacto?.whatsapp && <BotonWhatsapp proveedorId={p.id} whatsapp={p.contacto.whatsapp} />}
           {p.contacto?.telefono && <a href={`tel:${p.contacto.telefono}`} className="boton-suave w-full"><Phone className="h-4 w-4" aria-hidden="true" /> Llamar</a>}
+          {(p as { ubicacion?: { coordinates: [number, number] } | null }).ubicacion && (
+            <Link href={`/transporte?destino=${(p as { ubicacion?: { coordinates: [number, number] } }).ubicacion!.coordinates.slice().reverse().join(',')}`} className="boton-suave w-full"><Bus className="h-4 w-4" aria-hidden="true" /> Llegar en combi</Link>
+          )}
           <a href={mapa} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Navigation className="h-4 w-4" aria-hidden="true" /> Cómo llegar</a>
           <a href={`https://waze.com/ul?q=${encodeURIComponent(lugar)}&navigate=yes`} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Navigation className="h-4 w-4" aria-hidden="true" /> Abrir en Waze</a>
           {[p.contacto?.sitioWeb, ...(p.contacto?.redesSociales ?? [])].filter((u) => u && /^https?:\/\//i.test(u)).map((u) => (

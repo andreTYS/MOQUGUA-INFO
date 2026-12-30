@@ -49,6 +49,7 @@ export class ProveedoresController {
     const creado = await this.proveedores.crear(dto, cuentaId);
     const usuarioId = `proveedor:${creado.id}`;
     await this.consentimientos.registrar({ usuarioId, tipoDocumento: 'politica_de_privacidad', aceptado: true, ip });
+    await this.consentimientos.registrar({ usuarioId, tipoDocumento: 'terminos_y_condiciones', aceptado: true, ip });
     await this.consentimientos.registrar({
       usuarioId,
       tipoDocumento: 'marketing_comercial',

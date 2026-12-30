@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
-import { Juego } from './Juego';
+import { pedir } from '@/lib/datos';
+import { Juego, type Premio } from './Juego';
 
 export const metadata: Metadata = { title: 'Trivia Moquegua' };
+export const dynamic = 'force-dynamic';
 
-export default function TriviaPage() {
+export default async function TriviaPage() {
+  const premios = await pedir<Premio[]>('/trivia/premios', []);
   return (
-    <main className="contenedor max-w-xl py-8">
-      <h1 className="mb-5 text-3xl font-semibold text-vino-900">Conoce Moquegua</h1>
-      <Juego />
+    <main className="contenedor max-w-xl py-5">
+      <h1 className="mb-4 text-2xl font-semibold text-vino-900 md:text-3xl">Juega y gana</h1>
+      <Juego premios={premios} />
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { CercaDeTi } from '@/components/CercaDeTi';
 import { Clima } from '@/components/Clima';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
@@ -7,7 +8,7 @@ import { BuscadorDirectorio } from '@/components/BuscadorDirectorio';
 import { FondoPortada } from '@/components/FondoPortada';
 import { TarjetaProveedor } from '@/components/TarjetaProveedor';
 import { Icono } from '@/components/Icono';
-import { CalendarDays, Gamepad2, Map as MapaIcono, MessageCircle, ArrowRight, Grape, Landmark, Mountain, Waves } from 'lucide-react';
+import { CalendarDays, Bus, Map as MapaIcono, MessageCircle, ArrowRight, Grape, Landmark, Mountain, Waves } from 'lucide-react';
 import { COOKIE_MODO } from '@/lib/modo';
 import { PAGINA_VACIA, TIPOS_ARTICULO, pedir, subcategoria, type Articulo, type Pagina } from '@/lib/datos';
 
@@ -96,7 +97,7 @@ export default async function HomePage() {
 
       <section aria-label="Accesos rápidos" className="contenedor relative z-10 -mt-8 space-y-4 md:-mt-10">
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
-          {([['/solicitar', 'Pide un servicio', 'Te contactan por WhatsApp', MessageCircle], ['/mapa', 'Mapa', 'Negocios cerca de ti', MapaIcono], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays], ['/trivia', 'Trivia', '¿Cuánto sabes?', Gamepad2]] as const).map(([href, titulo, texto, Dibujo]) => (
+          {([['/solicitar', 'Pide un servicio', 'Te contactan por WhatsApp', MessageCircle], ['/mapa', 'Mapa', 'Negocios cerca de ti', MapaIcono], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays], ['/transporte', 'Combis', 'Cómo llegar', Bus]] as const).map(([href, titulo, texto, Dibujo]) => (
             <Link key={href} href={href} className="tarjeta-enlace flex flex-col gap-3 p-4 shadow-lg md:flex-row md:items-center">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Dibujo className="h-5 w-5" aria-hidden="true" /></span>
               <span>
@@ -108,6 +109,8 @@ export default async function HomePage() {
         </div>
         <Clima lugares={[['moquegua', 'Moquegua'], ['ilo', 'Ilo'], ['omate', 'Omate']]} />
       </section>
+
+      <CercaDeTi />
 
       {turista ? <>{rutas}{categorias}</> : categorias}
 
