@@ -118,7 +118,6 @@ export function Juego({ premios }: { premios: Premio[] }) {
         <figure className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={foto(p.imagen)} alt="Foto de la pregunta" className="aspect-[4/3] w-full object-cover" />
-          {p.credito && <figcaption className="absolute right-0 bottom-0 bg-black/60 px-2 py-0.5 text-[10px] text-white">{p.credito}</figcaption>}
         </figure>
       ) : null}
       <div className="p-5">
@@ -157,7 +156,6 @@ export function Juego({ premios }: { premios: Premio[] }) {
             );
           })}
         </div>
-        {p.fotos && p.credito && <p className="mt-2 text-[10px] text-neutral-500">{p.credito}</p>}
         {correcta !== undefined && elegida === correcta && <Confeti key={i} />}
         {aviso && <p role="alert" className="mt-3 text-sm text-red-700">{aviso}</p>}
         {correcta !== undefined && (
@@ -176,7 +174,7 @@ function ListaPremios({ premios }: { premios: Premio[] }) {
       <ul className="mt-2 space-y-2">
         {premios.map((p) => (
           <li key={p.id} className="tarjeta flex gap-3 p-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Gift className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="insignia h-11 w-11"><Gift className="h-5 w-5" aria-hidden="true" /></span>
             <span>
               <span className="block text-sm font-semibold">{p.titulo}</span>
               <span className="block text-xs font-medium text-sol-500">{p.negocio} · quedan {p.quedan}</span>

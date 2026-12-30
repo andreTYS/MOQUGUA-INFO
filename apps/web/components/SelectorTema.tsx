@@ -44,8 +44,12 @@ export function SelectorTema() {
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {TEMAS.filter((t) => t.grupo === grupo).map((t) => (
                     <button key={t.id} type="button" onClick={() => elegir(t.id)} aria-pressed={tema === t.id} className={`overflow-hidden rounded-2xl border-2 text-left ${tema === t.id ? 'border-vino-600' : 'border-arena-200'}`}>
-                      <span className="flex h-12 items-center justify-center gap-1" style={{ background: t.fondo }}>
-                        {t.colores.map((c) => <span key={c} className="h-6 w-6 rounded-full" style={{ background: c }} />)}
+                      {/* Muestra: franja con la paleta en degradado y sus tres tonos sobre el fondo del tema. */}
+                      <span className="block" style={{ background: t.fondo }}>
+                        <span className="block h-4" style={{ background: `linear-gradient(90deg, ${t.colores.join(', ')})` }} />
+                        <span className="flex h-10 items-center justify-center">
+                          {t.colores.map((c) => <span key={c} className="-ml-1.5 h-6 w-6 rounded-full shadow-md ring-2 ring-white/70 first:ml-0" style={{ background: c }} />)}
+                        </span>
                       </span>
                       <span className="flex items-center justify-between gap-1 px-3 py-2 text-xs font-semibold">
                         {t.nombre}

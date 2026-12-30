@@ -93,7 +93,7 @@ function Fila({ titulo, lista, actualizar }: { titulo: string; lista: Cercano[];
       <div className="mt-3 flex snap-x gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
         {lista.map((p) => (
           <Link key={p.id} href={`/proveedores/${p.id}`} className="tarjeta-enlace w-40 shrink-0 snap-start p-4">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Icono nombre={p.categoriaSlug} className="h-5 w-5" /></span>
+            <span className="insignia h-11 w-11"><Icono nombre={p.categoriaSlug} className="h-5 w-5" /></span>
             <span className="mt-3 line-clamp-2 text-sm font-semibold">{p.razonSocialONombre}</span>
             {p.metros !== undefined && <span className="mt-1 block text-xs text-neutral-500">{p.metros < 1000 ? `${Math.round(p.metros / 10) * 10} m` : `${(p.metros / 1000).toFixed(1)} km`}</span>}
           </Link>

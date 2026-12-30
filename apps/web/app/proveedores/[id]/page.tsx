@@ -36,7 +36,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
       <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_340px]">
         <article className="tarjeta p-6 md:p-8">
           <div className="flex items-start gap-4">
-            <span className="flex h-14 w-14 shrink-0 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
+            <span className="insignia h-14 w-14 md:h-16 md:w-16"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
             <div>
               <EstadoHorario horario={p.horario} />
               <h1 className="text-2xl font-semibold text-vino-900 md:text-3xl">{p.razonSocialONombre}</h1>

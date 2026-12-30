@@ -1,3 +1,4 @@
+import { Rutas } from '@/components/Rutas';
 import { CercaDeTi } from '@/components/CercaDeTi';
 import { Clima } from '@/components/Clima';
 import { cookies } from 'next/headers';
@@ -8,20 +9,13 @@ import { BuscadorDirectorio } from '@/components/BuscadorDirectorio';
 import { FondoPortada } from '@/components/FondoPortada';
 import { TarjetaProveedor } from '@/components/TarjetaProveedor';
 import { Icono } from '@/components/Icono';
-import { CalendarDays, Bus, Map as MapaIcono, MessageCircle, ArrowRight, Grape, Landmark, Mountain, Waves } from 'lucide-react';
+import { CalendarDays, Bus, Map as MapaIcono, MessageCircle, ArrowRight } from 'lucide-react';
 import { COOKIE_MODO } from '@/lib/modo';
 import { PAGINA_VACIA, TIPOS_ARTICULO, pedir, subcategoria, type Articulo, type Pagina } from '@/lib/datos';
 
 const URGENTES = ['gasfiteria', 'electricidad', 'cerrajeria', 'farmacias', 'taxis-seguros', 'mecanicos', 'veterinarias', 'mercados'];
 const EXPLORAR = ['bodegas-vitivinicolas', 'pisqueras', 'picanterias', 'hoteles', 'hospedajes', 'operadores-turisticos', 'guias-certificados', 'atractivos-naturales-y-culturales'];
 
-// Rutas temáticas nombradas en el PRD (secc. 4.1 y 5). Las paradas y audio-guías son de Fase 4.
-const RUTAS = [
-  { nombre: 'Ruta del Vino y Pisco', Dibujo: Grape, texto: 'Bodegas y pisqueras de los valles.', href: '/directorio?subcategoriaSlug=bodegas-vitivinicolas', fondo: 'from-(--ruta1a) to-(--hondo)' },
-  { nombre: 'Ruta del Ticsani', Dibujo: Mountain, texto: 'Volcán, altura y pueblos andinos.', href: '/mariscal-nieto/carumas', fondo: 'from-(--ruta2a) to-(--ruta2b)' },
-  { nombre: 'Playas de Ilo', Dibujo: Waves, texto: 'Puerto, malecón y litoral.', href: '/ilo/ilo', fondo: 'from-(--ruta3a) to-(--ruta3b)' },
-  { nombre: 'Centro histórico', Dibujo: Landmark, texto: 'Patrimonio de la ciudad de Moquegua.', href: '/mariscal-nieto/moquegua', fondo: 'from-olivo-600 to-(--ruta4b)' },
-];
 
 export default async function HomePage() {
   const turista = (await cookies()).get(COOKIE_MODO)?.value === 'turista';
@@ -34,19 +28,7 @@ export default async function HomePage() {
   const rutas = (
     <section id="rutas" className="contenedor scroll-mt-24">
       <Titulo rotulo="Para recorrer" titulo="Rutas de Moquegua" />
-      <div className="carrusel mt-6 sm:grid-cols-2 lg:grid-cols-4">
-        {RUTAS.map((r) => (
-          <Link key={r.nombre} href={r.href} className={`group relative flex min-h-52 flex-col justify-end overflow-hidden rounded-3xl bg-gradient-to-br p-6 text-white ${r.fondo}`}>
-            <r.Dibujo className="absolute -top-4 -right-4 h-32 w-32 text-white/10" strokeWidth={1.25} aria-hidden="true" />
-            <span className="mb-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20"><r.Dibujo className="h-5 w-5" aria-hidden="true" /></span>
-            <h3 className="mt-6 font-display text-xl font-semibold">{r.nombre}</h3>
-            <p className="mt-1 text-sm opacity-80">{r.texto}</p>
-            <span className="mt-4 flex items-center gap-2 text-sm font-semibold text-sol-300">
-              Explorar <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
-            </span>
-          </Link>
-        ))}
-      </div>
+      <Rutas />
     </section>
   );
 
@@ -57,7 +39,7 @@ export default async function HomePage() {
       <div className="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {CATEGORIAS_PRINCIPALES.map((c) => (
           <Link key={c.slug} href={`/directorio?categoriaSlug=${c.slug}`} className="tarjeta-enlace flex flex-col items-center gap-2.5 px-2 py-4 text-center sm:flex-row sm:items-start sm:gap-4 sm:p-5 sm:text-left">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-vino-600 to-(--hondo) text-white shadow-md shadow-vino-900/20">
+            <span className="insignia h-12 w-12">
               <Icono nombre={c.slug} className="h-6 w-6" />
             </span>
             <span>
@@ -99,7 +81,7 @@ export default async function HomePage() {
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
           {([['/solicitar', 'Pide un servicio', 'Te contactan por WhatsApp', MessageCircle], ['/mapa', 'Mapa', 'Negocios cerca de ti', MapaIcono], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays], ['/transporte', 'Combis', 'Cómo llegar', Bus]] as const).map(([href, titulo, texto, Dibujo]) => (
             <Link key={href} href={href} className="tarjeta-enlace flex flex-col gap-3 p-4 shadow-lg md:flex-row md:items-center">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-vino-50 text-vino-700"><Dibujo className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="insignia h-11 w-11"><Dibujo className="h-5 w-5" aria-hidden="true" /></span>
               <span>
                 <span className="block text-sm font-semibold">{titulo}</span>
                 <span className="block text-xs text-neutral-500">{texto}</span>

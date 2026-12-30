@@ -94,7 +94,6 @@ export function Memoria() {
       </div>
       {fin && <p role="status" className="tarjeta p-4 text-center font-semibold">¡Completado en {jugadas} jugadas!</p>}
       <button type="button" onClick={empezar} className="boton-suave w-full"><RotateCcw className="h-4 w-4" aria-hidden="true" /> Empezar de nuevo</button>
-      <p className="text-[10px] text-neutral-500">Fotos de Wikimedia Commons: Ibrehaut (CC BY-SA 4.0), Dtarazona (CC BY-SA 3.0), MOQUEGUA EVENTOS (CC BY 3.0).</p>
     </div>
   );
 }

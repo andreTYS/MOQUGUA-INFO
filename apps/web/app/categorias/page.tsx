@@ -33,7 +33,7 @@ export default async function CategoriasPage() {
           return (
             <section key={c.slug} id={c.slug} className="tarjeta scroll-mt-20 p-4 md:p-5">
               <Link href={`/directorio?categoriaSlug=${c.slug}`} className="flex items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-vino-600 to-(--hondo) text-white">
+                <span className="insignia h-12 w-12">
                   <Icono nombre={c.slug} className="h-6 w-6" />
                 </span>
                 <span>

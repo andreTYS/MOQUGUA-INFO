@@ -7,7 +7,7 @@ export const metadata = { title: 'Más — moquegua.info' };
 const GRUPOS = [
   ['Explorar', [['/emergencias', 'Emergencias (SOS)', Siren], ['/mapa', 'Mapa de negocios', MapaIcono], ['/categorias', 'Categorías', LayoutGrid], ['/#provincias', 'Distritos', MapPinned], ['/agenda', 'Agenda de eventos', CalendarDays], ['/articulos', 'Cultura e historia', Landmark], ['/solicitar', 'Pide un servicio', MessageCircle]]],
   ['Para tu negocio', [['/registro-proveedor', 'Registra tu negocio', Plus], ['/mi-negocio', 'Mi negocio (ingresar)', Store]]],
-  ['Legal', [['/condiciones', 'Condiciones del servicio', FileText], ['/privacidad', 'Política de privacidad', Shield], ['/mis-datos', 'Mis datos personales', Lock]]],
+  ['Legal', [['/condiciones', 'Condiciones del servicio', FileText], ['/privacidad', 'Política de privacidad', Shield], ['/mis-datos', 'Mis datos personales', Lock], ['/creditos', 'Créditos de fotos y mapas', BookOpen]]],
 ] as const;
 
 export default function MasPage() {
@@ -21,7 +21,7 @@ export default function MasPage() {
             {enlaces.map(([href, texto, Dibujo]) => (
               <li key={href}>
                 <Link href={href} className="flex items-center gap-3 p-4 text-sm font-semibold">
-                  <Dibujo className="h-5 w-5 text-vino-700" aria-hidden="true" />
+                  <span className="insignia h-9 w-9 !rounded-xl"><Dibujo className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" /></span>
                   <span className="flex-1">{texto}</span>
                   <ChevronRight className="h-4 w-4 text-neutral-400" aria-hidden="true" />
                 </Link>

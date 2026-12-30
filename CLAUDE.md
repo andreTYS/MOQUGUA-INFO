@@ -80,7 +80,9 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 
 **Observaciones (dic. 2026):** `/condiciones` obligatorias antes del registro (texto preliminar, falta revisión legal); "Cerca de ti" por GPS en la portada; trivia con fotos/video y premios de negocios (`apps/api/src/juegos/`, `/admin/juegos`; la respuesta se valida en el servidor); líneas de combi que el equipo dibuja en `/admin/transporte` y "¿Cómo llego?" en `/transporte` (cálculo en `packages/shared/src/rutas.ts`, sin datos reales todavía). Migración `JuegosTransporte`.
 
-**Juegos:** trivia (respuestas con texto o con foto por opción) y memoria con las fotos de `public/juegos` (créditos obligatorios en su `CREDITOS.md`; la memoria no da premios porque se juega solo en el teléfono). En `/admin/transporte` se puede grabar el recorrido con el GPS viajando en la combi.
+**Créditos de fotos:** no se muestran sobre las imágenes; van en `/creditos` (la licencia exige citar al autor, así que toda foto nueva de terceros se añade ahí). Las rutas de la portada tienen mapa con puntos aproximados (`components/Rutas.tsx`).
+
+**Juegos:** trivia (respuestas con texto o con foto por opción) y memoria con las fotos de `public/juegos` (autores en su `CREDITOS.md`; la memoria no da premios porque se juega solo en el teléfono). En `/admin/transporte` se puede grabar el recorrido con el GPS viajando en la combi.
 
 **Diseño de app:** en celular y tablet no hay pie de página; la barra inferior es Inicio, Directorio, Cómo llego, Jugar y Más (`/mas`).
 

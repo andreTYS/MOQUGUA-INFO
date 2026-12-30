@@ -11,7 +11,7 @@ export function TarjetaProveedor({ p }: { p: Ficha }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={urlFoto(p.galeriaUrls[0])} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
       ) : (
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vino-50 text-vino-700 ring-1 ring-vino-100">
+        <span className="insignia h-12 w-12">
           <Icono nombre={p.categoriaSlug} className="h-6 w-6" />
         </span>
       )}

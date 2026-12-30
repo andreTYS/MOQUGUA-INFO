@@ -27,7 +27,7 @@ export function Logo({ claro = false }: { claro?: boolean }) {
 
 export function Encabezado() {
   return (
-    <header className="sticky top-0 z-30 border-b border-arena-200 bg-white/90 backdrop-blur">
+    <header className="filete sticky top-0 z-30 border-b border-arena-200 bg-white/90 backdrop-blur">
       <div className="contenedor flex h-16 items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-6 text-sm font-medium whitespace-nowrap lg:flex">
