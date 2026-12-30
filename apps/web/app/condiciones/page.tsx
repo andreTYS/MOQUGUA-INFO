@@ -4,7 +4,7 @@ import { aceptarCondiciones } from './acciones';
 export const metadata = { title: 'Condiciones del servicio — moquegua.info' };
 
 const SECCIONES = [
-  ['Qué es moquegua.info', 'Un directorio de negocios, oficios y turismo de la región Moquegua, operado por Moqueguasoft S.A.C. Conecta a las personas con los negocios; no vende ni presta los servicios publicados.'],
+  ['Qué es moquegua.info', 'Un directorio de negocios, oficios y turismo de la región Moquegua, operado por Moquegua Uno, con Moqueguasoft como colaborador en el desarrollo de la aplicación. Conecta a las personas con los negocios; no vende ni presta los servicios publicados.'],
   ['Quién puede registrarse', 'Personas mayores de edad que ofrezcan un negocio u oficio real y tengan derecho a publicar sus datos.'],
   ['Tu información', 'Debe ser verdadera y estar al día. No publiques datos ni fotos de terceros sin permiso, contenido ofensivo, ni productos o servicios prohibidos por ley.'],
   ['Revisión', 'Cada ficha se revisa antes de publicarse. Podemos corregirla, rechazarla o retirarla si incumple estas condiciones o recibimos reportes comprobados.'],
