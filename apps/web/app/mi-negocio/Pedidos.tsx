@@ -1,6 +1,6 @@
 import { apiNegocio } from '@/lib/negocio';
 import { distrito, subcategoria } from '@/lib/datos';
-import { tomarPedido } from './acciones';
+import { cotizarPedido } from './acciones';
 
 interface Pedido {
   id: string;
@@ -9,9 +9,12 @@ interface Pedido {
   distritoSlug: string;
   descripcion: string;
   creadoEn: string;
-  cupos: number;
+  propuesta: { precio: number; mensaje: string } | null;
+  resultado: 'abierto' | 'elegido' | 'otro' | 'cerrado';
   whatsapp: string | null;
 }
+
+const ESTADOS = { abierto: 'El cliente aún no elige.', elegido: '¡Te eligieron!', otro: 'Eligió a otro proveedor.', cerrado: 'El cliente cerró el pedido.' };
 
 export async function Pedidos({ id }: { id: string }) {
   const res = await apiNegocio(`/mi-negocio/${id}/pedidos`);
@@ -28,14 +31,18 @@ export async function Pedidos({ id }: { id: string }) {
             <p className="font-semibold">{s.nombre} · {subcategoria(s.subcategoriaSlug)?.nombre} en {distrito(s.distritoSlug)?.nombre}</p>
             <p className="text-xs text-neutral-500">{new Date(s.creadoEn).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</p>
             <p className="mt-1 whitespace-pre-line">{s.descripcion}</p>
-            {s.whatsapp ? (
-              <a href={`https://wa.me/51${s.whatsapp}?text=${encodeURIComponent(`Hola ${s.nombre}, vi en moquegua.info que necesitas: "${s.descripcion}". Puedo atenderte.`)}`} target="_blank" rel="noopener noreferrer" className="boton mt-2 !py-2">Escribir al {s.whatsapp}</a>
-            ) : (
-              <form action={tomarPedido} className="mt-2 flex flex-wrap items-center gap-3">
-                <input type="hidden" name="id" value={id} /><input type="hidden" name="pedido" value={s.id} />
-                <button className="boton !py-2">Quiero atenderlo</button>
-                <span className="text-xs text-neutral-500">{s.cupos === 1 ? 'Queda 1 cupo' : `Quedan ${s.cupos} cupos`}</span>
-              </form>
+            {s.propuesta && <p className="mt-2 font-semibold">Tu propuesta: S/ {s.propuesta.precio}. <span className="font-normal text-neutral-600">{ESTADOS[s.resultado]}</span></p>}
+            {s.whatsapp && <a href={`https://wa.me/51${s.whatsapp}?text=${encodeURIComponent(`Hola ${s.nombre}, me elegiste en moquegua.info para: "${s.descripcion}".`)}`} target="_blank" rel="noopener noreferrer" className="boton mt-2 !py-2">Escribir al {s.whatsapp}</a>}
+            {s.resultado === 'abierto' && (
+              <details className="mt-2" open={!s.propuesta}>
+                <summary className="cursor-pointer font-semibold text-vino-700">{s.propuesta ? 'Cambiar mi precio' : 'Enviar mi precio'}</summary>
+                <form action={cotizarPedido} className="mt-2 grid gap-2">
+                  <input type="hidden" name="id" value={id} /><input type="hidden" name="pedido" value={s.id} />
+                  <input name="precio" type="number" min={1} step="0.01" required defaultValue={s.propuesta?.precio} placeholder="Precio en soles" aria-label="Precio en soles" className="campo" />
+                  <input name="mensaje" required minLength={5} maxLength={300} defaultValue={s.propuesta?.mensaje} placeholder="Qué incluye y cuándo puedes ir" aria-label="Mensaje" className="campo" />
+                  <button className="boton">Enviar propuesta</button>
+                </form>
+              </details>
             )}
           </li>
         ))}

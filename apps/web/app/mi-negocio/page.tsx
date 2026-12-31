@@ -20,7 +20,7 @@ const AVISOS: Record<string, string> = {
   clave: 'Clave cambiada.',
   plan: 'Pedido enviado. El equipo lo revisará.',
   cupon: 'Cupón enviado a revisión.',
-  pedido: 'Listo: ya puedes escribirle al cliente.',
+  pedido: 'Propuesta enviada. Si el cliente te elige, verás su WhatsApp aquí.',
   validado: 'Cupón válido: ya quedó usado.',
   error: 'No se pudo completar. Revisa los datos.',
 };

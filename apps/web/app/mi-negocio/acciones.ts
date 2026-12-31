@@ -111,6 +111,6 @@ export async function responder(f: FormData) {
   await terminar(res, 'guardado');
 }
 
-export async function tomarPedido(f: FormData) {
-  await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/pedidos/${texto(f, 'pedido')}`, {}), 'pedido');
+export async function cotizarPedido(f: FormData) {
+  await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/pedidos/${texto(f, 'pedido')}`, { precio: Number(texto(f, 'precio')), mensaje: texto(f, 'mensaje') }), 'pedido');
 }

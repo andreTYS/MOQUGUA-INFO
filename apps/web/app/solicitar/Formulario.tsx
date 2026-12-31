@@ -2,14 +2,17 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CircleCheck, Send } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Send } from 'lucide-react';
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
+import { guardarPedido } from './MisPedidos';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 export function Formulario({ subcategoria }: { subcategoria?: string }) {
-  const [estado, setEstado] = useState<'inicial' | 'enviando' | 'listo'>('inicial');
+  const [estado, setEstado] = useState<'inicial' | 'enviando'>('inicial');
   const [aviso, setAviso] = useState('');
+  const router = useRouter();
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,23 +25,16 @@ export function Formulario({ subcategoria }: { subcategoria?: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...datos, aceptaProveedores: datos.aceptaProveedores === 'on' }),
       });
-      if (res.ok) return setEstado('listo');
+      if (res.ok) {
+        const { token } = (await res.json()) as { token: string };
+        guardarPedido(token);
+        return router.push(`/pedido/${token}`);
+      }
       setAviso(res.status === 429 ? 'Enviaste varios pedidos; intenta más tarde.' : 'No se pudo enviar. Revisa los datos.');
     } catch {
       setAviso('Sin conexión. Inténtalo de nuevo.');
     }
     setEstado('inicial');
-  }
-
-  if (estado === 'listo') {
-    return (
-      <div className="tarjeta p-8 text-center" role="status">
-        <CircleCheck className="mx-auto h-12 w-12 text-olivo-600" aria-hidden="true" />
-        <p className="mt-3 text-xl font-semibold">Recibimos tu pedido</p>
-        <p className="mt-2 text-sm text-neutral-600">Los proveedores de este servicio en tu provincia ya pueden verlo. Hasta 3 te escribirán por WhatsApp.</p>
-        <Link href="/directorio" className="boton mt-5">Ver el directorio</Link>
-      </div>
-    );
   }
 
   return (
@@ -77,7 +73,7 @@ export function Formulario({ subcategoria }: { subcategoria?: string }) {
       </div>
       <label className="flex items-start gap-2 text-sm text-neutral-600">
         <input type="checkbox" name="aceptaProveedores" required className="mt-1" />
-        <span>Autorizo que los proveedores de este servicio vean mi pedido y que hasta 3 reciban mi WhatsApp para escribirme, según la <Link href="/privacidad" className="underline">política de privacidad</Link>.</span>
+        <span>Autorizo que los proveedores de este servicio vean mi pedido y me envíen precios. Mi WhatsApp lo recibe solo el que yo elija, según la <Link href="/privacidad" className="underline">política de privacidad</Link>.</span>
       </label>
       {aviso && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
       <button disabled={estado === 'enviando'} className="boton w-full"><Send className="h-4 w-4" aria-hidden="true" /> {estado === 'enviando' ? 'Enviando...' : 'Pedir servicio'}</button>
