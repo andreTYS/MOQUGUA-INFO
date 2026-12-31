@@ -20,6 +20,7 @@ import { PlanesModule } from './planes/planes.module.js';
 import { PuntosModule } from './puntos/puntos.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { AvisosModule } from './avisos/avisos.module.js';
 import { typeOrmConfig } from './config/typeorm.config.js';
 
 @Module({
@@ -43,6 +44,7 @@ import { typeOrmConfig } from './config/typeorm.config.js';
     AjustesModule,
     PlanesModule,
     PuntosModule,
+    AvisosModule,
   ],
   controllers: [AppController],
   providers: [AppService],

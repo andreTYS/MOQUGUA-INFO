@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { BadgeCheck, Star } from 'lucide-react';
 import { distrito, subcategoria } from '@/lib/datos';
+import { AvisosPedido } from './AvisosPedido';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
@@ -56,6 +57,7 @@ export function Propuestas({ token }: { token: string }) {
           <button type="button" onClick={() => navigator.clipboard.writeText(location.href).then(() => setCopiado(true))} className="mt-2 font-semibold text-vino-700">{copiado ? 'Enlace copiado' : 'Copiar enlace'}</button>
         </div>
       )}
+      {abierto && <AvisosPedido token={token} />}
       {!abierto && !elegida && <p className="tarjeta p-4 text-sm">Este pedido está cerrado.</p>}
       {aviso && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
       <ul className="space-y-3">

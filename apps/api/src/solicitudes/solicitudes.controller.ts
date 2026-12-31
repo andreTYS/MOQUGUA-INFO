@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ApiTags } from '@nestjs/swagger';
 import { randomBytes } from 'node:crypto';
 import { Equals, IsNumber, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
-import { In, MoreThan, Not, Repository } from 'typeorm';
+import { In, IsNull, MoreThan, Not, Repository } from 'typeorm';
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -11,6 +11,10 @@ import { Roles } from '../auth/roles.decorator.js';
 import { ConsentimientosService } from '../consentimientos/consentimientos.service.js';
 import { ProveedorEntity } from '../proveedores/proveedor.entity.js';
 import { PropuestaEntity, SolicitudEntity } from './solicitud.entity.js';
+import { AvisosService } from '../avisos/avisos.service.js';
+
+const distrito = (slug: string) => TAXONOMIA_TERRITORIAL.flatMap((p) => p.distritos).find((d) => d.slug === slug)?.nombre ?? slug;
+const subcategoria = (slug: string) => CATEGORIAS_PRINCIPALES.flatMap((c) => c.subcategorias).find((s) => s.slug === slug)?.nombre ?? slug;
 
 export class CrearSolicitudDto {
   @IsString()
@@ -64,7 +68,17 @@ export class SolicitudesController {
     @InjectRepository(PropuestaEntity) private readonly propuestas: Repository<PropuestaEntity>,
     @InjectRepository(ProveedorEntity) private readonly proveedores: Repository<ProveedorEntity>,
     private readonly consentimientos: ConsentimientosService,
+    private readonly avisos: AvisosService,
   ) {}
+
+  // Sin datos del cliente en el texto: se ve en la pantalla bloqueada.
+  private async avisarProveedores(s: SolicitudEntity) {
+    const fichas = await this.proveedores.find({ where: { provinciaSlug: s.provinciaSlug, categoriaSlug: s.categoriaSlug, usuarioId: Not(IsNull()), estadoModeracion: Not('rechazado') } });
+    this.avisos.avisar(
+      fichas.filter((p) => this.coincide(s, p)).map((p) => `proveedor:${p.id}:${p.usuarioId}`),
+      { titulo: `Nuevo pedido: ${subcategoria(s.subcategoriaSlug)}`, texto: `En ${distrito(s.distritoSlug)}. Entra y manda tu precio.`, ruta: '/mi-negocio' },
+    );
+  }
 
   @Post('solicitudes')
   async crear(@Body() dto: CrearSolicitudDto, @Ip() ip: string) {
@@ -80,6 +94,7 @@ export class SolicitudesController {
       this.solicitudes.create({ ...datos, categoriaSlug: categoria.slug, provinciaSlug: provincia.slug, publico: true, token: randomBytes(16).toString('hex') }),
     );
     await this.consentimientos.registrar({ usuarioId: `solicitud:${creada.id}`, tipoDocumento: 'politica_de_privacidad', aceptado: true, ip });
+    void this.avisarProveedores(creada).catch(() => {});
     return { recibido: true, token: creada.token };
   }
 
@@ -141,7 +156,8 @@ export class SolicitudesController {
   async cotizar(@Param('id', ParseUUIDPipe) id: string, @Param('pedidoId', ParseUUIDPipe) pedidoId: string, @Body() dto: PropuestaDto, @Req() req: Peticion) {
     const p = await this.proveedorPropio(id, req.user.userId);
     if (!p.contacto?.whatsapp) throw new BadRequestException('Agrega tu WhatsApp en tu ficha para poder cotizar');
-    return this.solicitudes.manager.transaction(async (m) => {
+    let pedido: SolicitudEntity | null = null;
+    const vista = await this.solicitudes.manager.transaction(async (m) => {
       const s = await m.findOne(SolicitudEntity, { where: { id: pedidoId }, lock: { mode: 'pessimistic_write' } });
       if (!s || !this.coincide(s, p)) throw new NotFoundException('Ese pedido ya no está disponible');
       if (s.estado !== 'nueva') throw new ConflictException('El cliente ya cerró este pedido');
@@ -149,10 +165,15 @@ export class SolicitudesController {
       if (!mia) {
         if ((await m.countBy(PropuestaEntity, { solicitudId: s.id })) >= MAXIMO) throw new ConflictException('Este pedido ya tiene suficientes propuestas');
         mia = m.create(PropuestaEntity, { solicitudId: s.id, proveedorId: id });
+        pedido = s;
       }
       Object.assign(mia, { precio: dto.precio, mensaje: dto.mensaje.trim() });
       return this.vista(s, await m.save(mia));
     });
+    // Se avisa al cliente una vez por proveedor, ya con la propuesta guardada.
+    const nuevo = pedido as SolicitudEntity | null;
+    if (nuevo?.token) this.avisos.avisar([`pedido:${nuevo.id}`], { titulo: 'Te llegó un precio', texto: `S/ ${dto.precio} de ${p.razonSocialONombre}`, ruta: `/pedido/${nuevo.token}` });
+    return vista;
   }
 
   private async porToken(token: string) {
@@ -200,6 +221,9 @@ export class SolicitudesController {
       if (!(await m.existsBy(PropuestaEntity, { id: propuestaId, solicitudId: id }))) throw new NotFoundException();
       await m.update(SolicitudEntity, id, { elegidaId: propuestaId, estado: 'atendida' });
     });
+    const elegida = await this.propuestas.findOneBy({ id: propuestaId });
+    const ganador = elegida && (await this.proveedores.findOneBy({ id: elegida.proveedorId }));
+    if (ganador) this.avisos.avisar([`proveedor:${ganador.id}:${ganador.usuarioId}`], { titulo: '¡Te eligieron!', texto: 'Entra para ver el WhatsApp del cliente.', ruta: '/mi-negocio' });
     return this.ver(token);
   }
 
@@ -247,6 +271,7 @@ export class SolicitudesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('super_admin', 'operador')
   async borrar(@Param('id', ParseUUIDPipe) id: string) {
+    await this.avisos.olvidar(`pedido:${id}`);
     await this.propuestas.delete({ solicitudId: id });
     await this.solicitudes.delete(id);
   }

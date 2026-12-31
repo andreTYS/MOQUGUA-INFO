@@ -6,6 +6,7 @@ import { borrarFoto, cambiarClave, guardar, salir } from './acciones';
 import { CamposHorario } from '@/components/CamposHorario';
 import { PanelNegocio } from './PanelNegocio';
 import { Pedidos } from './Pedidos';
+import { AvisosNegocio } from './AvisosNegocio';
 import { MisResenas } from './MisResenas';
 import { SubirFoto } from './SubirFoto';
 
@@ -49,6 +50,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
           {n.estadoModeracion === 'aprobado' && <Link href={`/proveedores/${n.id}`} className="text-sm font-semibold text-vino-700">Ver mi ficha pública →</Link>}
 
           {n.estadoModeracion === 'pendiente' && <p className="mt-2 rounded-xl bg-arena-100 p-3 text-sm">Ya puedes enviar precios. Tu ficha saldrá en el directorio cuando el equipo la apruebe.</p>}
+          <div className="mt-4"><AvisosNegocio id={n.id} /></div>
           <Pedidos id={n.id} />
           <h3 className="mt-5 text-sm font-semibold">Fotos ({n.galeriaUrls.length})</h3>
           <div className="mt-2 flex flex-wrap items-start gap-3">

@@ -125,3 +125,12 @@ export async function responder(f: FormData) {
 export async function cotizarPedido(f: FormData) {
   await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/pedidos/${texto(f, 'pedido')}`, { precio: Number(texto(f, 'precio')), mensaje: texto(f, 'mensaje') }), 'pedido');
 }
+
+export async function cambiarAvisos(id: string, datos: PushSubscriptionJSON, activar: boolean) {
+  const res = await apiNegocio(`/mi-negocio/${encodeURIComponent(id)}/avisos`, {
+    method: activar ? 'POST' : 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(activar ? datos : { endpoint: datos.endpoint }),
+  });
+  return res.ok;
+}
