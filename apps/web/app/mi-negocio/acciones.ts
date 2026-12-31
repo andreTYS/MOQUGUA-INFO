@@ -9,6 +9,16 @@ import { API_NEGOCIO as API, COOKIE_NEGOCIO, apiNegocio } from '@/lib/negocio';
 
 const texto = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
+async function guardarSesion(accessToken: string) {
+  (await cookies()).set(COOKIE_NEGOCIO, accessToken, {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: (process.env.SITE_URL ?? '').startsWith('https://'),
+    path: '/mi-negocio',
+    maxAge: 60 * 60 * 24 * 7,
+  });
+}
+
 export async function ingresar(f: FormData) {
   const res = await fetch(`${API}/auth/login`, {
     method: 'POST',
@@ -18,13 +28,7 @@ export async function ingresar(f: FormData) {
   if (!res.ok) redirect(`/mi-negocio/ingresar?error=${res.status === 429 ? 'bloqueado' : 'datos'}`);
   const { accessToken, usuario } = (await res.json()) as { accessToken: string; usuario: { rol: string } };
   if (usuario.rol !== 'proveedor') redirect('/mi-negocio/ingresar?error=datos');
-  (await cookies()).set(COOKIE_NEGOCIO, accessToken, {
-    httpOnly: true,
-    sameSite: 'strict',
-    secure: (process.env.SITE_URL ?? '').startsWith('https://'),
-    path: '/mi-negocio',
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  await guardarSesion(accessToken);
   redirect('/mi-negocio');
 }
 
@@ -100,6 +104,12 @@ export async function cambiarClave(f: FormData) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ actual: String(f.get('actual') ?? ''), nueva: String(f.get('nueva') ?? '') }),
   });
+  // La clave anterior cierra las sesiones; esta sigue con el token nuevo.
+  if (res.ok) {
+    const { accessToken } = (await res.json()) as { accessToken: string };
+    await guardarSesion(accessToken);
+    redirect('/mi-negocio?aviso=clave');
+  }
   await terminar(res, 'clave');
 }
 

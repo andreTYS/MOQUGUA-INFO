@@ -13,6 +13,15 @@ export class LoginDto {
   codigo?: string;
 }
 
+export class ClaveEquipoDto {
+  @IsString()
+  actual!: string;
+
+  @IsString()
+  @MinLength(10, { message: 'La clave debe tener 10 caracteres o más' })
+  nueva!: string;
+}
+
 export class CodigoDto {
   @IsString()
   codigo!: string;

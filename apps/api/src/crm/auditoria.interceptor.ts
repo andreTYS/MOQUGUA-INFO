@@ -6,7 +6,7 @@ import { AuditoriaEntity } from './auditoria.entity.js';
 
 const EQUIPO = ['super_admin', 'operador', 'editor', 'finanzas'];
 // Solo estos campos se anotan: nunca claves ni códigos.
-const VISIBLES = ['estadoModeracion', 'selloVerificado', 'estado', 'titulo', 'nombre', 'correo'];
+const VISIBLES = ['estadoModeracion', 'selloVerificado', 'estado', 'titulo', 'nombre', 'correo', 'rol'];
 
 @Injectable()
 export class AuditoriaInterceptor implements NestInterceptor {

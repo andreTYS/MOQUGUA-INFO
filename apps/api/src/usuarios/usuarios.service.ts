@@ -4,6 +4,9 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { UsuarioEntity } from './usuario.entity.js';
 
+// Cambia junto con la clave: las sesiones abiertas con la anterior dejan de valer.
+export const huella = (passwordHash?: string) => passwordHash?.slice(-12) ?? '';
+
 @Injectable()
 export class UsuariosService {
   constructor(@InjectRepository(UsuarioEntity) private readonly usuarios: Repository<UsuarioEntity>) {}
@@ -14,6 +17,11 @@ export class UsuariosService {
       .addSelect(['u.passwordHash', 'u.totpSecreto'])
       .where('LOWER(u.correo) = LOWER(:correo)', { correo })
       .getOne();
+  }
+
+  // Datos mínimos para validar una sesión.
+  sesion(id: string) {
+    return this.usuarios.findOne({ where: { id }, select: { id: true, rol: true, passwordHash: true } });
   }
 
   findById(id: string) {

@@ -15,7 +15,11 @@ export async function apiAdmin<T>(ruta: string, init: RequestInit = {}): Promise
     headers: { ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${token}` },
   });
   if (res.status === 401 || res.status === 403) redirect('/admin/ingresar');
-  if (!res.ok) throw new Error(`Error ${res.status} en ${ruta}`);
+  if (!res.ok) {
+    // El motivo que da la API permite mostrarlo en el panel.
+    const { message } = (await res.json().catch(() => ({}))) as { message?: string | string[] };
+    throw new Error([message].flat()[0] ?? `Error ${res.status} en ${ruta}`);
+  }
   const texto = await res.text();
   return (texto ? JSON.parse(texto) : null) as T;
 }

@@ -261,3 +261,39 @@ export async function quitarLugar(f: FormData) {
   await apiAdmin(`/admin/lugares/${texto(f, 'id')}`, { method: 'DELETE' });
   revalidatePath('/admin/puntos');
 }
+
+// Ejecuta un cambio y vuelve a la página con el resultado.
+async function conAviso(pagina: string, exito: string, tarea: () => Promise<unknown>) {
+  let destino = `${pagina}?aviso=${encodeURIComponent(exito)}`;
+  try {
+    await tarea();
+  } catch (error) {
+    if (error && typeof error === 'object' && 'digest' in error) throw error;
+    destino = `${pagina}?fallo=${encodeURIComponent((error as Error).message)}`;
+  }
+  redirect(destino);
+}
+
+export async function cambiarMiClave(f: FormData) {
+  await conAviso('/admin/seguridad', 'Clave cambiada. Las otras sesiones se cerraron.', async () => {
+    if (String(f.get('nueva')) !== String(f.get('repetida'))) throw new Error('Las claves nuevas no coinciden');
+    const { accessToken } = await apiAdmin<{ accessToken: string }>('/auth/clave', { method: 'POST', body: JSON.stringify({ actual: String(f.get('actual')), nueva: String(f.get('nueva')) }) });
+    (await cookies()).set(COOKIE_ADMIN, accessToken, { httpOnly: true, sameSite: 'strict', secure: (process.env.SITE_URL ?? '').startsWith('https://'), path: '/admin', maxAge: 60 * 60 * 8 });
+  });
+}
+
+export async function crearMiembro(f: FormData) {
+  await conAviso('/admin/usuarios', 'Usuario creado.', () =>
+    apiAdmin('/admin/usuarios', { method: 'POST', body: JSON.stringify({ nombre: texto(f, 'nombre'), correo: texto(f, 'correo'), rol: texto(f, 'rol'), clave: String(f.get('clave')) }) }),
+  );
+}
+
+export async function cambiarMiembro(f: FormData) {
+  await conAviso('/admin/usuarios', 'Cambios guardados.', () =>
+    apiAdmin(`/admin/usuarios/${texto(f, 'id')}`, { method: 'PATCH', body: JSON.stringify({ rol: texto(f, 'rol') || undefined, clave: String(f.get('clave') ?? '') || undefined, quitar2fa: f.get('quitar2fa') === 'on' || undefined }) }),
+  );
+}
+
+export async function borrarMiembro(f: FormData) {
+  await conAviso('/admin/usuarios', 'Usuario eliminado.', () => apiAdmin(`/admin/usuarios/${texto(f, 'id')}`, { method: 'DELETE' }));
+}

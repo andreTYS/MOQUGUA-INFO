@@ -1,6 +1,6 @@
 import { BadRequestException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UsuariosService } from '../usuarios/usuarios.service.js';
+import { UsuariosService, huella } from '../usuarios/usuarios.service.js';
 
 import { nuevoSecreto, verificar } from './totp.js';
 
@@ -19,6 +19,19 @@ export class AuthService {
     private readonly usuarios: UsuariosService,
     private readonly jwt: JwtService,
   ) {}
+
+  async token(id: string) {
+    const u = await this.usuarios.sesion(id);
+    return this.jwt.signAsync({ sub: u!.id, rol: u!.rol, v: huella(u!.passwordHash) });
+  }
+
+  // Cambia la clave propia y devuelve una sesión nueva; las demás se cierran.
+  async cambiarClave(id: string, actual: string, nueva: string) {
+    const u = await this.usuarios.findById(id);
+    if (!u?.correo || !(await this.usuarios.validarCredenciales(u.correo, actual))) throw new BadRequestException('La clave actual no es correcta');
+    await this.usuarios.cambiarClave(id, nueva);
+    return { accessToken: await this.token(id) };
+  }
 
   async estado2fa(id: string) {
     return { activo: !!(await this.usuarios.findById(id))?.totpActivo };
@@ -60,7 +73,7 @@ export class AuthService {
     this.fallos.delete(clave);
     if (paso !== null) this.usados.set(usuario.id, paso);
 
-    const accessToken = await this.jwt.signAsync({ sub: usuario.id, rol: usuario.rol });
+    const accessToken = await this.token(usuario.id);
     return { accessToken, usuario: { id: usuario.id, nombre: usuario.nombre, rol: usuario.rol } };
   }
 }

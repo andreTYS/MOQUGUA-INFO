@@ -8,6 +8,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { Repository } from 'typeorm';
+import { AuthService } from '../auth/auth.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
@@ -30,6 +31,7 @@ export class CuentasController {
     private readonly usuarios: UsuariosService,
     private readonly ajustes: AjustesService,
     @InjectRepository(ResenaEntity) private readonly resenas: Repository<ResenaEntity>,
+    private readonly auth: AuthService,
   ) {}
 
   @Get('fotos/:nombre')
@@ -133,11 +135,7 @@ export class CuentasController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('proveedor')
   async cambiarClave(@Body() dto: CambiarClaveDto, @Req() req: Peticion) {
-    const usuario = await this.usuarios.findById(req.user.userId);
-    if (!usuario?.correo || !(await this.usuarios.validarCredenciales(usuario.correo, dto.actual))) {
-      throw new BadRequestException('La clave actual no es correcta');
-    }
-    await this.usuarios.cambiarClave(usuario.id, dto.nueva);
+    return this.auth.cambiarClave(req.user.userId, dto.actual, dto.nueva);
   }
 
   // Para negocios registrados sin cuenta (o que olvidaron su clave): el equipo
