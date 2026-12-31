@@ -1,3 +1,5 @@
+import { ConsentimientosModule } from '../consentimientos/consentimientos.module.js';
+import { ServiciosController } from './servicios.controller.js';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProveedorEntity } from '../proveedores/proveedor.entity.js';
@@ -7,7 +9,7 @@ import { AjustesModule } from '../ajustes/ajustes.module.js';
 import { CuentasController } from './cuentas.controller.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ProveedorEntity, ResenaEntity]), UsuariosModule, AjustesModule],
-  controllers: [CuentasController],
+  imports: [TypeOrmModule.forFeature([ProveedorEntity, ResenaEntity]), UsuariosModule, AjustesModule, ConsentimientosModule],
+  controllers: [CuentasController, ServiciosController],
 })
 export class CuentasModule {}

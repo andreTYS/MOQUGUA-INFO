@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ApiTags } from '@nestjs/swagger';
 import { randomBytes } from 'node:crypto';
 import { Equals, IsNumber, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
-import { In, MoreThan, Repository } from 'typeorm';
+import { In, MoreThan, Not, Repository } from 'typeorm';
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -83,11 +83,11 @@ export class SolicitudesController {
     return { recibido: true, token: creada.token };
   }
 
-  // Solo proveedores ya aprobados: cualquiera puede registrarse y aquí hay teléfonos.
+  // Los recién registrados también cotizan (no ven teléfonos); los rechazados no.
   private async proveedorPropio(id: string, usuarioId: string) {
     const p = await this.proveedores.findOneBy({ id, usuarioId });
     if (!p) throw new NotFoundException();
-    if (p.estadoModeracion !== 'aprobado') throw new ForbiddenException('Tu ficha todavía no está aprobada');
+    if (p.estadoModeracion === 'rechazado') throw new ForbiddenException('Tu ficha fue rechazada');
     return p;
   }
 
@@ -166,7 +166,7 @@ export class SolicitudesController {
   async ver(@Param('token') token: string) {
     const s = await this.porToken(token);
     const lista = await this.propuestas.find({ where: { solicitudId: s.id }, order: { precio: 'ASC' } });
-    const negocios = await this.proveedores.findBy({ id: In(lista.map((x) => x.proveedorId)), estadoModeracion: 'aprobado' });
+    const negocios = await this.proveedores.findBy({ id: In(lista.map((x) => x.proveedorId)), estadoModeracion: Not('rechazado') });
     const notas: { id: string; promedio: number; total: number }[] = negocios.length
       ? await this.solicitudes.manager.query(`SELECT proveedor_id AS id, round(avg(estrellas), 1)::float AS promedio, count(*)::int AS total FROM resenas WHERE estado = 'aprobado' AND proveedor_id = ANY($1) GROUP BY proveedor_id`, [negocios.map((n) => n.id)])
       : [];
@@ -184,7 +184,7 @@ export class SolicitudesController {
           id: x.id,
           precio: x.precio,
           mensaje: x.mensaje,
-          negocio: { id: n.id, nombre: n.razonSocialONombre, sello: n.selloVerificado, promedio: nota?.promedio ?? null, resenas: nota?.total ?? 0 },
+          negocio: { id: n.id, nombre: n.razonSocialONombre, sello: n.selloVerificado, nuevo: n.estadoModeracion !== 'aprobado', promedio: nota?.promedio ?? null, resenas: nota?.total ?? 0 },
           whatsapp: s.elegidaId === x.id ? (n.contacto?.whatsapp ?? null) : null,
         }];
       }),

@@ -48,6 +48,8 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
           <p className="mt-1 text-sm text-neutral-600">{n.visitasPerfil} visitas · {n.clicsWhatsapp} clics a WhatsApp</p>
           {n.estadoModeracion === 'aprobado' && <Link href={`/proveedores/${n.id}`} className="text-sm font-semibold text-vino-700">Ver mi ficha pública →</Link>}
 
+          {n.estadoModeracion === 'pendiente' && <p className="mt-2 rounded-xl bg-arena-100 p-3 text-sm">Ya puedes enviar precios. Tu ficha saldrá en el directorio cuando el equipo la apruebe.</p>}
+          <Pedidos id={n.id} />
           <h3 className="mt-5 text-sm font-semibold">Fotos ({n.galeriaUrls.length})</h3>
           <div className="mt-2 flex flex-wrap items-start gap-3">
             {n.galeriaUrls.map((foto) => (
@@ -92,7 +94,6 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
             </div>
             <button className="boton w-full">Guardar cambios</button>
           </form>
-          <Pedidos id={n.id} />
           <PanelNegocio id={n.id} />
           <MisResenas id={n.id} />
         </section>

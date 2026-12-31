@@ -17,7 +17,7 @@ export default async function SolicitarPage({ searchParams }: { searchParams: Pr
         <p className="font-semibold">¿Ofreces un servicio?</p>
         <p className="mt-1 text-neutral-600">Regístrate, mira lo que la gente pide en tu provincia y envía tu precio.</p>
         <div className="mt-3 flex flex-wrap gap-3">
-          <Link href="/condiciones" className="boton">Registrar mi servicio</Link>
+          <Link href="/ofrecer" className="boton">Registrar mi servicio</Link>
           <Link href="/mi-negocio" className="boton-suave">Ver pedidos</Link>
         </div>
       </div>

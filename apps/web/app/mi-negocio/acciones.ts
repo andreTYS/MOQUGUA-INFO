@@ -1,5 +1,6 @@
 'use server';
 
+import { correoDeWhatsapp } from '@moqugua/shared';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -12,7 +13,7 @@ export async function ingresar(f: FormData) {
   const res = await fetch(`${API}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ correo: texto(f, 'correo'), password: String(f.get('password') ?? '') }),
+    body: JSON.stringify({ correo: /^9\d{8}$/.test(texto(f, 'correo')) ? correoDeWhatsapp(texto(f, 'correo')) : texto(f, 'correo'), password: String(f.get('password') ?? '') }),
   });
   if (!res.ok) redirect(`/mi-negocio/ingresar?error=${res.status === 429 ? 'bloqueado' : 'datos'}`);
   const { accessToken, usuario } = (await res.json()) as { accessToken: string; usuario: { rol: string } };

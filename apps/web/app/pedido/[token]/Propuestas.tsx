@@ -13,7 +13,7 @@ interface Pedido {
   descripcion: string;
   abierto: boolean;
   elegida: string | null;
-  propuestas: { id: string; precio: number; mensaje: string; whatsapp: string | null; negocio: { id: string; nombre: string; sello: boolean; promedio: number | null; resenas: number } }[];
+  propuestas: { id: string; precio: number; mensaje: string; whatsapp: string | null; negocio: { id: string; nombre: string; sello: boolean; nuevo: boolean; promedio: number | null; resenas: number } }[];
 }
 
 export function Propuestas({ token }: { token: string }) {
@@ -63,8 +63,9 @@ export function Propuestas({ token }: { token: string }) {
           <li key={p.id} className="tarjeta p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <Link href={`/proveedores/${p.negocio.id}`} className="font-semibold underline-offset-2 hover:underline">{p.negocio.nombre}</Link>
+                {p.negocio.nuevo ? <p className="font-semibold">{p.negocio.nombre}</p> : <Link href={`/proveedores/${p.negocio.id}`} className="font-semibold underline-offset-2 hover:underline">{p.negocio.nombre}</Link>}
                 <p className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                  {p.negocio.nuevo && <span className="font-semibold text-sol-500">Nuevo, sin verificar</span>}
                   {p.negocio.sello && <span className="flex items-center gap-1 text-olivo-600"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Verificado</span>}
                   {p.negocio.promedio ? <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5" aria-hidden="true" /> {p.negocio.promedio} ({p.negocio.resenas})</span> : <span>Sin reseñas todavía</span>}
                 </p>

@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { BookOpen, CalendarDays, ChevronRight, FileText, Gift, Landmark, LayoutGrid, Lock, Map as MapaIcono, MapPinned, MessageCircle, Plus, Shield, Siren, Store } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronRight, FileText, Gift, Landmark, LayoutGrid, Lock, Map as MapaIcono, MapPinned, MessageCircle, Plus, Shield, Siren, Store, Wrench } from 'lucide-react';
 
 export const metadata = { title: 'Más — moquegua.info' };
 
 // En el teléfono reemplaza al pie de página.
 const GRUPOS = [
   ['Explorar', [['/emergencias', 'Emergencias (SOS)', Siren], ['/puntos', 'Puntos y cupones', Gift], ['/mapa', 'Mapa de negocios', MapaIcono], ['/categorias', 'Categorías', LayoutGrid], ['/#provincias', 'Distritos', MapPinned], ['/agenda', 'Agenda de eventos', CalendarDays], ['/articulos', 'Cultura e historia', Landmark], ['/solicitar', 'Pide un servicio', MessageCircle]]],
-  ['Para tu negocio', [['/registro-proveedor', 'Registra tu negocio', Plus], ['/mi-negocio', 'Mi negocio (ingresar)', Store]]],
+  ['Para tu negocio', [['/ofrecer', '¿Ofreces servicios?', Wrench], ['/registro-proveedor', 'Registra tu negocio', Plus], ['/mi-negocio', 'Mi negocio (ingresar)', Store]]],
   ['Legal', [['/condiciones', 'Condiciones del servicio', FileText], ['/privacidad', 'Política de privacidad', Shield], ['/mis-datos', 'Mis datos personales', Lock], ['/creditos', 'Créditos de fotos y mapas', BookOpen]]],
 ] as const;
 

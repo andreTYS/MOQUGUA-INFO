@@ -9,7 +9,7 @@ import { BuscadorDirectorio } from '@/components/BuscadorDirectorio';
 import { FondoPortada } from '@/components/FondoPortada';
 import { TarjetaProveedor } from '@/components/TarjetaProveedor';
 import { Icono } from '@/components/Icono';
-import { CalendarDays, Bus, Map as MapaIcono, MessageCircle, ArrowRight } from 'lucide-react';
+import { CalendarDays, Bus, Map as MapaIcono, MessageCircle, ArrowRight, Wrench } from 'lucide-react';
 import { COOKIE_MODO } from '@/lib/modo';
 import { PAGINA_VACIA, TIPOS_ARTICULO, pedir, subcategoria, type Articulo, type Pagina } from '@/lib/datos';
 
@@ -78,8 +78,13 @@ export default async function HomePage() {
       </section>
 
       <section aria-label="Accesos rápidos" className="contenedor relative z-10 -mt-8 space-y-4 md:-mt-10">
+        <Link href="/ofrecer" className="tarjeta-enlace flex items-center gap-3 p-4">
+          <span className="insignia h-11 w-11"><Wrench className="h-5 w-5" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">¿Ofreces servicios?</span><span className="block text-xs text-neutral-500">Regístrate gratis y envía tu precio a quien lo pide</span></span>
+          <span className="boton !py-2">Empezar</span>
+        </Link>
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
-          {([['/solicitar', 'Pide un servicio', 'Te contactan por WhatsApp', MessageCircle], ['/mapa', 'Mapa', 'Negocios cerca de ti', MapaIcono], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays], ['/transporte', 'Combis', 'Cómo llegar', Bus]] as const).map(([href, titulo, texto, Dibujo]) => (
+          {([['/solicitar', 'Pide un servicio', 'Recibe precios y elige', MessageCircle], ['/mapa', 'Mapa', 'Negocios cerca de ti', MapaIcono], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays], ['/transporte', 'Combis', 'Cómo llegar', Bus]] as const).map(([href, titulo, texto, Dibujo]) => (
             <Link key={href} href={href} className="tarjeta-enlace flex flex-col gap-3 p-4 shadow-lg md:flex-row md:items-center">
               <span className="insignia h-11 w-11"><Dibujo className="h-5 w-5" aria-hidden="true" /></span>
               <span>

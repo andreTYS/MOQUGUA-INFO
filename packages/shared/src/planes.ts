@@ -72,3 +72,6 @@ export function rucValido(ruc: string): boolean {
   const suma = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((t, factor, i) => t + factor * Number(ruc[i]), 0);
   return (11 - (suma % 11)) % 10 === Number(ruc[10]);
 }
+
+// Quien se registra solo con WhatsApp ingresa con su número; por dentro se guarda como correo.
+export const correoDeWhatsapp = (numero: string) => `${numero}@whatsapp.moquegua.info`;
