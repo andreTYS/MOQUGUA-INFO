@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articulos = await pedir<Articulo[]>('/articulos', []);
   const negocios = await todosLosNegocios();
   return [
-    '', '/directorio', '/articulos', '/emergencias', '/transporte', '/trivia', '/condiciones', '/registro-proveedor',
+    '', '/directorio', '/articulos', '/emergencias', '/transporte', '/trivia', '/puntos', '/condiciones', '/registro-proveedor',
     ...CATEGORIAS_PRINCIPALES.map((c) => `/directorio?categoriaSlug=${c.slug}`),
     ...TAXONOMIA_TERRITORIAL.flatMap((p) => p.distritos.map((d) => `/${p.slug}/${d.slug}`)),
     ...articulos.map((a) => `/articulos/${a.slug}`),

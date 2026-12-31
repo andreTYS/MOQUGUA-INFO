@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
 import { BadgeCheck, Globe, Bus, Navigation, Phone } from 'lucide-react';
+import { Reservar } from '@/components/Reservar';
 import { Resenas, type Resena } from '@/components/Resenas';
 import { EstadoHorario } from '@/components/EstadoHorario';
 import { ReportarDato } from '@/components/ReportarDato';
@@ -84,6 +85,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
           <p className="pt-2 text-xs text-neutral-500">El acuerdo y el pago se hacen directamente con el proveedor.</p>
         </aside>
       </div>
+      {p.reservas && <Reservar proveedorId={p.id} hoy={new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date())} />}
       <ReportarDato proveedorId={p.id} />
       <Resenas proveedorId={p.id} lista={resenas} />
     </main>

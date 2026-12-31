@@ -103,3 +103,6 @@ h1, h2 { font-family: var(--font-display); letter-spacing: -0.015em; }
 .filete::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--color-sol-500), var(--color-vino-600), var(--color-olivo-600), transparent); }
 p.rotulo { display: flex; align-items: center; gap: 0.5rem; }
 p.rotulo::before { content: ''; width: 1.5rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--color-sol-300), var(--color-sol-500)); }
+
+/* La barra inferior no debe tapar lo que se enfoca o se desplaza a la vista. */
+@media (width < 64rem) { html { scroll-padding-bottom: 6rem; } }

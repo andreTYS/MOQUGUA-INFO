@@ -2,6 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { ahoraEnPeru, normalizar, subcategoriasDeBusqueda } from '@moqugua/shared';
+import { AjustesService } from '../ajustes/ajustes.service.js';
+import { hoy } from '../common/util.js';
 import { ProveedorEntity } from './proveedor.entity.js';
 import { CrearProveedorDto } from './dto/crear-proveedor.dto.js';
 import { BuscarProveedoresDto } from './dto/buscar-proveedores.dto.js';
@@ -10,6 +12,7 @@ import { BuscarProveedoresDto } from './dto/buscar-proveedores.dto.js';
 export class ProveedoresService {
   constructor(
     @InjectRepository(ProveedorEntity) private readonly repo: Repository<ProveedorEntity>,
+    private readonly ajustes: AjustesService,
   ) {}
 
   async crear(dto: CrearProveedorDto, usuarioId?: string) {
@@ -108,7 +111,18 @@ export class ProveedoresService {
       );
       qb.orderBy('distancia_metros', 'ASC');
     } else {
-      qb.orderBy('p.selloVerificado', 'DESC').addOrderBy('p.creadoEn', 'DESC');
+      // Primero los planes destacados vigentes, luego los verificados.
+      const { planes } = await this.ajustes.planes();
+      const destacados = Object.entries(planes).filter(([nombre, r]) => nombre !== 'basico' && r.destacado).map(([nombre]) => nombre);
+      if (destacados.length) {
+        qb.addSelect('CASE WHEN p.plan IN (:...destacados) AND p.planVence >= :hoy THEN 1 ELSE 0 END', 'destacado')
+          .setParameters({ destacados, hoy: hoy() })
+          .orderBy('destacado', 'DESC')
+          .addOrderBy('p.selloVerificado', 'DESC')
+          .addOrderBy('p.creadoEn', 'DESC');
+      } else {
+        qb.orderBy('p.selloVerificado', 'DESC').addOrderBy('p.creadoEn', 'DESC');
+      }
     }
 
     const pagina = filtros.pagina ?? 1;
@@ -139,11 +153,21 @@ export class ProveedoresService {
   }
 
   async registrarClicWhatsapp(id: string) {
-    await this.repo.increment({ id }, 'clicsWhatsapp', 1);
+    const r = await this.repo.increment({ id }, 'clicsWhatsapp', 1);
+    if (r.affected) await this.contarDia(id, 0, 1);
+  }
+
+  private async contarDia(id: string, visitas: number, clics: number) {
+    await this.repo.query(
+      `INSERT INTO estadisticas_dia (proveedor_id, fecha, visitas, clics) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (proveedor_id, fecha) DO UPDATE SET visitas = estadisticas_dia.visitas + $3, clics = estadisticas_dia.clics + $4`,
+      [id, hoy(), visitas, clics],
+    );
   }
 
   async registrarVisita(id: string) {
     await this.repo.increment({ id }, 'visitasPerfil', 1);
+    await this.contarDia(id, 1, 0);
   }
 
   // Panel admin (back-office): flujo de moderación de nuevos proveedores.

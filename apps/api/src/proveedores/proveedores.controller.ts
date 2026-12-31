@@ -21,11 +21,14 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { ConsentimientosService } from '../consentimientos/consentimientos.service.js';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
+import { AjustesService } from '../ajustes/ajustes.service.js';
+import { planVigente } from '@moqugua/shared';
+import { hoy } from '../common/util.js';
 import type { ProveedorEntity } from './proveedor.entity.js';
 
 // El RUC/DNI y la cuenta dueña son datos internos: no salen en el directorio público.
-function vistaPublica({ rucODni: _ruc, usuarioId: _usuario, ...publico }: ProveedorEntity) {
-  return publico;
+function vistaPublica({ rucODni: _ruc, usuarioId: _usuario, planVence, ...publico }: ProveedorEntity) {
+  return { ...publico, plan: planVigente(publico.plan, planVence, hoy()) };
 }
 
 @ApiTags('proveedores')
@@ -35,6 +38,7 @@ export class ProveedoresController {
     private readonly proveedores: ProveedoresService,
     private readonly consentimientos: ConsentimientosService,
     private readonly usuarios: UsuariosService,
+    private readonly ajustes: AjustesService,
   ) {}
 
   // Registro gratuito de proveedor (Fase 1, PRD secc. 4.3).
@@ -91,7 +95,9 @@ export class ProveedoresController {
     const proveedor = await this.proveedores.buscarPorId(id);
     if (proveedor.estadoModeracion !== 'aprobado') throw new NotFoundException('Proveedor no encontrado');
     await this.proveedores.registrarVisita(id);
-    return vistaPublica(proveedor);
+    const publico = vistaPublica(proveedor);
+    const { planes } = await this.ajustes.planes();
+    return { ...publico, reservas: planes[publico.plan].reservas };
   }
 
   // Canal de contacto trackeado (PRD secc. 4.2): registra el clic antes

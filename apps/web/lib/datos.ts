@@ -18,6 +18,7 @@ export interface Ficha {
   galeriaUrls?: string[];
   horario?: Horario | null;
   servicios?: Servicio[];
+  reservas?: boolean;
 }
 
 export interface Articulo {

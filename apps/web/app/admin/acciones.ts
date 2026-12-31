@@ -190,3 +190,74 @@ export async function borrarLinea(id: string) {
   await apiAdmin(`/admin/lineas/${id}`, { method: 'DELETE' });
   revalidatePath('/admin/transporte');
 }
+
+export async function resolverCobro(f: FormData) {
+  await apiAdmin(`/admin/cobros/${texto(f, 'id')}`, { method: 'PATCH', body: JSON.stringify({ estado: texto(f, 'estado') }) });
+  revalidatePath('/', 'layout');
+}
+
+export async function darPlan(f: FormData) {
+  await apiAdmin(`/admin/proveedores/${texto(f, 'id')}/plan`, { method: 'POST', body: JSON.stringify({ plan: texto(f, 'plan'), meses: Number(texto(f, 'meses')) }) });
+  revalidatePath('/', 'layout');
+}
+
+export async function guardarPlanes(f: FormData) {
+  const plan = (k: string) => ({
+    precioMes: Number(texto(f, `${k}.precioMes`)),
+    fotos: Number(texto(f, `${k}.fotos`)),
+    destacado: f.get(`${k}.destacado`) === 'on',
+    cupones: f.get(`${k}.cupones`) === 'on',
+    reservas: f.get(`${k}.reservas`) === 'on',
+  });
+  await apiAdmin('/admin/ajustes/planes', {
+    method: 'PUT',
+    body: JSON.stringify({ yape: texto(f, 'yape'), cuenta: texto(f, 'cuenta'), titular: texto(f, 'titular'), planes: { basico: plan('basico'), profesional: plan('profesional'), premium: plan('premium') } }),
+  });
+  revalidatePath('/', 'layout');
+}
+
+export async function guardarPuntos(f: FormData) {
+  // Las filas sin texto se ignoran.
+  const sectores = (juego: string) =>
+    f.getAll(`${juego}.texto`)
+      .map((t, i) => ({ texto: String(t).trim(), puntos: Number(f.getAll(`${juego}.puntos`)[i] || 0), peso: Number(f.getAll(`${juego}.peso`)[i] || 1) }))
+      .filter((s) => s.texto);
+  const numeros = Object.fromEntries(['registro', 'porAcierto', 'bonoPerfecta', 'triviasDia', 'girosDia', 'raspaDia', 'raspaCosto'].map((k) => [k, Number(texto(f, k))]));
+  let bien = true;
+  try {
+    await apiAdmin('/admin/ajustes/puntos', { method: 'PUT', body: JSON.stringify({ ...numeros, ruleta: sectores('ruleta'), raspa: sectores('raspa') }) });
+  } catch (error) {
+    if (error && typeof error === 'object' && 'digest' in error) throw error;
+    bien = false;
+  }
+  revalidatePath('/puntos');
+  redirect(`/admin/puntos?aviso=${bien ? 'ok' : 'error'}`);
+}
+
+export async function crearCupon(f: FormData) {
+  await apiAdmin('/admin/cupones', {
+    method: 'POST',
+    body: JSON.stringify({ titulo: texto(f, 'titulo'), negocio: texto(f, 'negocio'), descripcion: texto(f, 'descripcion'), costo: Number(texto(f, 'costo')), stock: Number(texto(f, 'stock')), venceEl: texto(f, 'venceEl') || undefined }),
+  });
+  revalidatePath('/', 'layout');
+}
+
+export async function publicarCupon(f: FormData) {
+  await apiAdmin(`/admin/cupones/${texto(f, 'id')}`, { method: 'PATCH', body: JSON.stringify({ costo: Number(texto(f, 'costo')), estado: texto(f, 'estado') }) });
+  revalidatePath('/', 'layout');
+}
+
+export async function usarVale(f: FormData) {
+  await apiAdmin(`/admin/vales/${texto(f, 'id')}/usado`, { method: 'PATCH' });
+  revalidatePath('/admin/puntos');
+}
+
+export async function crearLugar(f: FormData) {
+  await apiAdmin('/admin/lugares', { method: 'POST', body: JSON.stringify({ nombre: texto(f, 'nombre'), puntos: Number(texto(f, 'puntos')) }) });
+  revalidatePath('/admin/puntos');
+}
+
+export async function quitarLugar(f: FormData) {
+  await apiAdmin(`/admin/lugares/${texto(f, 'id')}`, { method: 'DELETE' });
+  revalidatePath('/admin/puntos');
+}

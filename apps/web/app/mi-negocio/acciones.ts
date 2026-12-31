@@ -34,7 +34,28 @@ export async function salir() {
 
 async function terminar(res: Response, exito: string) {
   revalidatePath('/', 'layout');
-  redirect(`/mi-negocio?aviso=${res.ok ? exito : 'error'}`);
+  if (res.ok) redirect(`/mi-negocio?aviso=${exito}`);
+  // El motivo que da la API ("Ese código ya se usó") se muestra tal cual.
+  const { message } = (await res.json().catch(() => ({}))) as { message?: string | string[] };
+  redirect(`/mi-negocio?aviso=error&detalle=${encodeURIComponent([message].flat()[0] ?? '')}`);
+}
+
+const enviar = (ruta: string, cuerpo: unknown, method = 'POST') => apiNegocio(ruta, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+
+export async function pedirPlan(f: FormData) {
+  await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/cobros`, { plan: texto(f, 'plan'), meses: Number(texto(f, 'meses')), metodo: texto(f, 'metodo'), operacion: texto(f, 'operacion') || undefined }), 'plan');
+}
+
+export async function estadoReserva(f: FormData) {
+  await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/reservas/${texto(f, 'reserva')}`, { estado: texto(f, 'estado') }, 'PATCH'), 'guardado');
+}
+
+export async function crearCupon(f: FormData) {
+  await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/cupones`, { titulo: texto(f, 'titulo'), descripcion: texto(f, 'descripcion'), stock: Number(texto(f, 'stock')), venceEl: texto(f, 'venceEl') || undefined }), 'cupon');
+}
+
+export async function validarCupon(f: FormData) {
+  await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/validar`, { codigo: texto(f, 'codigo') }), 'validado');
 }
 
 export async function guardar(f: FormData) {

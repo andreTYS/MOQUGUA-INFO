@@ -8,8 +8,11 @@ const celda = (v: unknown) => {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ tipo: string }> }) {
   const { tipo } = await params;
-  if (tipo !== 'negocios' && tipo !== 'clientes') return new Response(null, { status: 404 });
-  const filas = await apiAdmin<Record<string, unknown>[]>(`/admin/crm/${tipo}`);
+  if (!['negocios', 'clientes', 'campanas', 'cobros'].includes(tipo)) return new Response(null, { status: 404 });
+  const filas =
+    tipo === 'campanas' ? await apiAdmin<Record<string, unknown>[]>('/admin/campanas')
+    : tipo === 'cobros' ? (await apiAdmin<{ cobros: Record<string, unknown>[] }>('/admin/cobros')).cobros
+    : await apiAdmin<Record<string, unknown>[]>(`/admin/crm/${tipo}`);
   const columnas = Object.keys(filas[0] ?? { sin_datos: '' });
   const csv = [columnas, ...filas.map((f) => columnas.map((c) => f[c]))].map((f) => f.map(celda).join(';')).join('\r\n');
   // La marca BOM hace que Excel respete las tildes.

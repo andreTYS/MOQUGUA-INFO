@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpException, Ip, NotFoundException, OnModuleInit, Param, ParseUUIDPipe, Patch, Post, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpException, Ip, NotFoundException, OnModuleInit, Param, ParseUUIDPipe, Patch, Post, Req, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,6 +11,9 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { ConsentimientosService } from '../consentimientos/consentimientos.service.js';
 import { borrarArchivo, guardarFoto } from '../cuentas/fotos.js';
+import { AjustesService } from '../ajustes/ajustes.service.js';
+import { hoy } from '../common/util.js';
+import { PuntosService } from '../puntos/puntos.service.js';
 import { CanjeEntity, PreguntaEntity, PremioEntity } from './juegos.entity.js';
 import { PREGUNTAS_INICIALES } from './preguntas-iniciales.js';
 
@@ -83,9 +86,8 @@ interface Partida {
   aciertos: number;
   creada: number;
   reclamado: boolean;
+  conPuntos: boolean;
 }
-
-const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
 
 @ApiTags('juegos')
 @Controller()
@@ -99,6 +101,8 @@ export class JuegosController implements OnModuleInit {
     @InjectRepository(PremioEntity) private readonly premios: Repository<PremioEntity>,
     @InjectRepository(CanjeEntity) private readonly canjes: Repository<CanjeEntity>,
     private readonly consentimientos: ConsentimientosService,
+    private readonly puntos: PuntosService,
+    private readonly ajustes: AjustesService,
   ) {}
 
   async onModuleInit() {
@@ -137,7 +141,7 @@ export class JuegosController implements OnModuleInit {
       .slice(0, POR_PARTIDA)
       .map(({ p }) => p);
     const id = randomUUID();
-    this.partidas.set(id, { preguntas: elegidas, respondidas: new Set(), aciertos: 0, creada: ahora, reclamado: false });
+    this.partidas.set(id, { preguntas: elegidas, respondidas: new Set(), aciertos: 0, creada: ahora, reclamado: false, conPuntos: false });
     return { id, preguntas: elegidas.map(({ enunciado, opciones, fotos, imagen, credito, video }) => ({ enunciado, opciones, fotos, imagen, credito, video })) };
   }
 
@@ -156,6 +160,31 @@ export class JuegosController implements OnModuleInit {
     p.respondidas.add(dto.numero);
     if (dto.opcion === pregunta.correcta) p.aciertos++;
     return { correcta: pregunta.correcta };
+  }
+
+  // Puntos para quien tiene cuenta: una vez por partida y con tope diario.
+  @Post('trivia/partidas/:id/puntos')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('local')
+  async sumarPuntos(@Param('id', ParseUUIDPipe) id: string, @Req() req: { user: { userId: string } }) {
+    const p = this.partida(id);
+    if (p.respondidas.size < p.preguntas.length) throw new BadRequestException('Termina la partida primero');
+    if (p.conPuntos) throw new ConflictException('Esta partida ya sumó puntos');
+    p.conPuntos = true;
+    const usuarioId = req.user.userId;
+    const reglas = await this.ajustes.puntos();
+    const ganados = p.aciertos * reglas.porAcierto + (p.aciertos === p.preguntas.length ? reglas.bonoPerfecta : 0);
+    const fecha = hoy();
+    try {
+      return await this.puntos.conCuenta(usuarioId, async (m) => {
+        if ((await this.puntos.usos(usuarioId, 'trivia', fecha, m)) >= reglas.triviasDia) return { ganados: 0, saldo: await this.puntos.saldo(usuarioId, m) };
+        await this.puntos.anotar(m, { usuarioId, puntos: ganados, motivo: 'trivia', referencia: `${fecha}:${id}`, detalle: `Trivia: ${p.aciertos} de ${p.preguntas.length}` });
+        return { ganados, saldo: await this.puntos.saldo(usuarioId, m) };
+      });
+    } catch (error) {
+      p.conPuntos = false;
+      throw error;
+    }
   }
 
   // Premio solo con la partida perfecta: un cupón por WhatsApp y premio.

@@ -4,6 +4,7 @@ import { METODOS_PAGO, distrito, urlFoto, type Ficha } from '@/lib/datos';
 import { apiNegocio } from '@/lib/negocio';
 import { borrarFoto, cambiarClave, guardar, salir } from './acciones';
 import { CamposHorario } from '@/components/CamposHorario';
+import { PanelNegocio } from './PanelNegocio';
 import { MisResenas } from './MisResenas';
 import { SubirFoto } from './SubirFoto';
 
@@ -16,12 +17,15 @@ const AVISOS: Record<string, string> = {
   foto: 'Foto agregada.',
   borrada: 'Foto eliminada.',
   clave: 'Clave cambiada.',
+  plan: 'Pedido enviado. El equipo lo revisará.',
+  cupon: 'Cupón enviado a revisión.',
+  validado: 'Cupón válido: ya quedó usado.',
   error: 'No se pudo completar. Revisa los datos.',
 };
 const ESTADOS: Record<string, string> = { pendiente: 'En revisión', aprobado: 'Publicado', rechazado: 'Rechazado', suspendido: 'Suspendido' };
 
-export default async function MiNegocioPage({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
-  const { aviso } = await searchParams;
+export default async function MiNegocioPage({ searchParams }: { searchParams: Promise<{ aviso?: string; detalle?: string }> }) {
+  const { aviso, detalle } = await searchParams;
   const res = await apiNegocio('/mi-negocio');
   if (!res.ok) throw new Error(`Error ${res.status}`);
   const negocios = (await res.json()) as Mio[];
@@ -32,7 +36,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
         <h1 className="text-3xl font-semibold text-vino-900">Mi negocio</h1>
         <form action={salir}><button className="text-sm font-semibold text-neutral-500">Cerrar sesión</button></form>
       </div>
-      {aviso && AVISOS[aviso] && <p role="status" className="mt-4 rounded-xl bg-arena-100 p-3 text-sm">{AVISOS[aviso]}</p>}
+      {aviso && AVISOS[aviso] && <p role="status" className="mt-4 rounded-xl bg-arena-100 p-3 text-sm">{(aviso === 'error' && detalle) || AVISOS[aviso]}</p>}
       {negocios.length === 0 && <p className="mt-6 text-neutral-600">Tu cuenta todavía no tiene negocios.</p>}
 
       {negocios.map((n) => (
@@ -42,7 +46,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
           <p className="mt-1 text-sm text-neutral-600">{n.visitasPerfil} visitas · {n.clicsWhatsapp} clics a WhatsApp</p>
           {n.estadoModeracion === 'aprobado' && <Link href={`/proveedores/${n.id}`} className="text-sm font-semibold text-vino-700">Ver mi ficha pública →</Link>}
 
-          <h3 className="mt-5 text-sm font-semibold">Fotos ({n.galeriaUrls.length} de 3)</h3>
+          <h3 className="mt-5 text-sm font-semibold">Fotos ({n.galeriaUrls.length})</h3>
           <div className="mt-2 flex flex-wrap items-start gap-3">
             {n.galeriaUrls.map((foto) => (
               <form key={foto} action={borrarFoto} className="text-center text-xs">
@@ -53,7 +57,8 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
                 <button className="mt-1 font-semibold text-red-700">Eliminar</button>
               </form>
             ))}
-            {n.galeriaUrls.length < 3 && <SubirFoto id={n.id} />}
+            {/* El máximo depende del plan; lo controla la API. */}
+            <SubirFoto id={n.id} />
           </div>
 
           <form action={guardar} className="mt-6 space-y-3 border-t border-arena-200 pt-5">
@@ -85,6 +90,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
             </div>
             <button className="boton w-full">Guardar cambios</button>
           </form>
+          <PanelNegocio id={n.id} />
           <MisResenas id={n.id} />
         </section>
       ))}

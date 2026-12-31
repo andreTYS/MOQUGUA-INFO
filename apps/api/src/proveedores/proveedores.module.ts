@@ -1,3 +1,4 @@
+import { AjustesModule } from '../ajustes/ajustes.module.js';
 import { ResenaEntity } from './resena.entity.js';
 import { ResenasController } from './resenas.controller.js';
 import { UsuariosModule } from '../usuarios/usuarios.module.js';
@@ -9,7 +10,7 @@ import { ProveedoresService } from './proveedores.service.js';
 import { ProveedoresController } from './proveedores.controller.js';
 
 @Module({
-  imports: [ConsentimientosModule, UsuariosModule, TypeOrmModule.forFeature([ProveedorEntity, ResenaEntity])],
+  imports: [AjustesModule, ConsentimientosModule, UsuariosModule, TypeOrmModule.forFeature([ProveedorEntity, ResenaEntity])],
   providers: [ProveedoresService],
   controllers: [ProveedoresController, ResenasController],
   exports: [ProveedoresService],

@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Check, Gift, Play, X } from 'lucide-react';
+import { apiJugador, hayJugador } from '@/lib/jugador';
 import { Confeti } from './Confeti';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
@@ -33,12 +35,13 @@ export function Juego({ premios }: { premios: Premio[] }) {
   const [puntos, setPuntos] = useState(0);
   const [codigo, setCodigo] = useState('');
   const [aviso, setAviso] = useState('');
+  const [sumados, setSumados] = useState<string>('');
 
   async function empezar() {
     setAviso('');
     try {
       setPartida(await enviar('/trivia/partidas'));
-      setI(0); setPuntos(0); setElegida(undefined); setCorrecta(undefined); setCodigo('');
+      setI(0); setPuntos(0); setElegida(undefined); setCorrecta(undefined); setCodigo(''); setSumados('');
     } catch (e) {
       setAviso((e as Error).message);
     }
@@ -54,6 +57,16 @@ export function Juego({ premios }: { premios: Premio[] }) {
     } catch (e) {
       setAviso((e as Error).message);
       setElegida(undefined);
+    }
+  }
+
+  async function sumar() {
+    setAviso('');
+    try {
+      const r = await apiJugador<{ ganados: number; saldo: number }>(`/trivia/partidas/${partida!.id}/puntos`, {});
+      setSumados(r.ganados ? `+${r.ganados} puntos. Tienes ${r.saldo}.` : 'Ya sumaste lo máximo de hoy; vuelve mañana.');
+    } catch (e) {
+      setAviso((e as Error).message);
     }
   }
 
@@ -106,6 +119,9 @@ export function Juego({ premios }: { premios: Premio[] }) {
           </form>
         ) : null}
         {aviso && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
+        {sumados ? <p role="status" className="text-sm font-semibold">{sumados}</p> : hayJugador() ? (
+          <button type="button" onClick={sumar} className="boton w-full">Sumar mis puntos</button>
+        ) : <Link href="/puntos" className="block text-sm font-semibold text-vino-700">Crea tu cuenta para juntar puntos</Link>}
         <button type="button" onClick={empezar} className="boton-suave w-full">Jugar otra vez</button>
       </div>
     );

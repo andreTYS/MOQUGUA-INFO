@@ -66,6 +66,9 @@ export class ProveedorEntity extends BaseEntity {
   @Column({ default: 'basico' })
   plan!: PlanProveedor;
 
+  @Column({ name: 'plan_vence', type: 'date', nullable: true })
+  planVence?: string | null;
+
   @Index()
   @Column({ name: 'estado_moderacion', default: 'pendiente' })
   estadoModeracion!: EstadoModeracion;

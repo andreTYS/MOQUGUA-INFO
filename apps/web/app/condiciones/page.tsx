@@ -5,6 +5,8 @@ export const metadata = { title: 'Condiciones del servicio — moquegua.info' };
 
 const SECCIONES = [
   ['Qué es moquegua.info', 'Un directorio de negocios, oficios y turismo de la región Moquegua, operado por Moquegua Info. La aplicación fue desarrollada por Moqueguasoft. Conecta a las personas con los negocios; no vende ni presta los servicios publicados.'],
+  ['Puntos, cupones y juegos', 'Los puntos no son dinero: no se venden, no se transfieren ni se cambian por efectivo. Cada cupón lo ofrece y lo cumple el negocio indicado, se usa una sola vez y puede tener fecha de vencimiento. Podemos anular puntos obtenidos con trampas o cuentas duplicadas.'],
+  ['Planes y reservas', 'Los planes de pago se activan cuando confirmamos el depósito. La reserva es un pedido al negocio: queda firme cuando el negocio la confirma, y el pago se acuerda directamente con él.'],
   ['Quién puede registrarse', 'Personas mayores de edad que ofrezcan un negocio u oficio real y tengan derecho a publicar sus datos.'],
   ['Tu información', 'Debe ser verdadera y estar al día. No publiques datos ni fotos de terceros sin permiso, contenido ofensivo, ni productos o servicios prohibidos por ley.'],
   ['Revisión', 'Cada ficha se revisa antes de publicarse. Podemos corregirla, rechazarla o retirarla si incumple estas condiciones o recibimos reportes comprobados.'],

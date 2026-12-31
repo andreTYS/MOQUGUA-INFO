@@ -62,13 +62,13 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 6. **Fotos** (hecho en local): máx. 3 por ficha, recodificadas con `sharp` a WebP sin metadatos, en el volumen `fotos` y servidas por `/api/fotos/:nombre`; entran en la copia diaria. El PRD pide S3/R2 + CDN para más adelante.
 7. **Definir en `.env` del VPS los nombres reales de Traefik** (`TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERTRESOLVER`).
 9. **Panel admin** en `/admin` (moderación, artículos, emergencias). Falta: gestión de usuarios.
-8. Fases 2-4 del roadmap (pagos Culqi/Niubiz, gamificación, asistente IA, bilingüe) — no iniciadas; los tipos de dominio relevantes (`PlanProveedor`, `MetodoPago`, etc.) ya están en `packages/shared` para no tener que rediseñar contratos después.
+8. Fase 4 (asistente IA, bilingüe) no iniciada. De las fases 2-3 falta lo que necesita cuentas externas (Culqi/Niubiz, SUNAT, comprobantes, envíos automáticos).
 10. **Despliegue**: el que está en uso es manual en el VPS (`git pull && docker compose up -d --build`, sitio de prueba `info.moqueguasoft.com`). `.github/workflows/deploy.yml` + `docker-compose.prod.yml` (GHCR + Docker Manager de Hostinger) quedaron en modo **solo manual** (`workflow_dispatch`): antes de usarlos hay que ponerlos al día (nombres de servicios, rutas `/api`, `API_URL_INTERNAL`, copias de seguridad) porque chocan con el despliegue manual.
 11. **Copias de seguridad**: servicio `moqugua-backup` (diaria, en `./backups`, 14 días); restaurar con `infra/backup/restaurar.sh`. Falta guardar una copia fuera del VPS.
 
 **Pedidos de servicio:** `/solicitar` (público, sin cuenta) y `/admin/solicitudes` (el equipo reenvía por WhatsApp a hasta 3 negocios). Versión simple de "cotización rápida" del PRD; no hay envío automático ni tablero público.
 
-**Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: cuentas de turistas/residentes, pagos, ruleta/puntos/cupones, asistente IA, bilingüe, cotizaciones, notificaciones.
+**Añadido a pedido de André (PRD completo por bloques):** reseñas con moderación (`/admin/resenas`, migración `Resenas`), `/mapa` (Leaflet + OpenStreetMap), `/agenda`, `/trivia` (preguntas fijas, sin ranking) y PWA con modo sin conexión parcial (`public/sw.js`). Pendiente del PRD: asistente IA, bilingüe, cotizaciones, notificaciones.
 
 **Fase 1 completada en código:** clima (`components/Clima.tsx`, solo aparece con `OPENWEATHERMAP_API_KEY`), búsqueda con sinónimos y errores (`packages/shared/src/busqueda.ts`), "Abierto ahora" (horario estructurado, hora de Perú), servicios con precios, reportes de datos y solicitudes ARCO (`apps/api/src/atencion/`, `/mis-datos`, `/admin/datos`), y 2FA TOTP para el equipo (`/admin/seguridad`; si se pierde el celular: `node dist/desactivar-2fa.js <correo>` dentro del contenedor de la API). Migración `Fase1`.
 
@@ -85,6 +85,8 @@ docker-compose.yml  (dev local y como base para el despliegue en el VPS)
 **Juegos:** trivia (respuestas con texto o con foto por opción) y memoria con las fotos de `public/juegos` (autores en su `CREDITOS.md`; la memoria no da premios porque se juega solo en el teléfono). En `/admin/transporte` se puede grabar el recorrido con el GPS viajando en la combi.
 
 **Diseño de app:** en celular y tablet no hay pie de página; la barra inferior es Inicio, Directorio, Cómo llego, Jugar y Más (`/mas`).
+
+**Fases 2 y 3 (dic. 2026):** planes Básico/Profesional/Premium y cobro por Yape o transferencia que el equipo confirma a mano (`/admin/cobros`: precios, número Yape, qué incluye cada plan, sello, reporte por WhatsApp); reservas en la ficha; estadísticas del dueño en `/mi-negocio`. Puntos en `/puntos` (cuenta con WhatsApp y clave, ruleta, raspa y gana, cupones, ranking, sellos QR en `/checkin/[codigo]`, puntos por trivia); **todas las reglas de puntos se cambian en `/admin/puntos`** (tabla `ajustes`). Los sorteos y saldos se deciden en el servidor. Migración `PlanesPuntos`. No incluye pasarela de tarjetas, consulta automática a SUNAT, facturación electrónica, envíos automáticos ni verificación del teléfono al registrarse.
 
 **Temas:** el visitante elige entre 10 temas, dos oscuros (`components/SelectorTema.tsx`; `app/temas.css` y `lib/temas.ts` se generan con `python3 scripts/temas.py`), guardado en `localStorage`. En componentes usar las variables CSS, no colores fijos.
 

@@ -4,7 +4,6 @@ import { mkdir, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 
-export const MAX_FOTOS = 3; // Plan básico (PRD secc. 4.3).
 export const NOMBRE_FOTO = /^[a-f0-9-]{36}\.webp$/;
 export const carpetaFotos = () => resolve(process.env.FOTOS_DIR ?? 'fotos');
 

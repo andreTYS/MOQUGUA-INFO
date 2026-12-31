@@ -13,9 +13,12 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { ProveedorEntity } from '../proveedores/proveedor.entity.js';
 import { ResenaEntity } from '../proveedores/resena.entity.js';
+import { planVigente } from '@moqugua/shared';
+import { AjustesService } from '../ajustes/ajustes.service.js';
+import { hoy } from '../common/util.js';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { CambiarClaveDto, DarAccesoDto, EditarNegocioDto, RespuestaDto } from './cuentas.dto.js';
-import { MAX_FOTOS, NOMBRE_FOTO, borrarArchivo, carpetaFotos, guardarFoto } from './fotos.js';
+import { NOMBRE_FOTO, borrarArchivo, carpetaFotos, guardarFoto } from './fotos.js';
 
 type Peticion = { user: { userId: string } };
 
@@ -25,6 +28,7 @@ export class CuentasController {
   constructor(
     @InjectRepository(ProveedorEntity) private readonly proveedores: Repository<ProveedorEntity>,
     private readonly usuarios: UsuariosService,
+    private readonly ajustes: AjustesService,
     @InjectRepository(ResenaEntity) private readonly resenas: Repository<ResenaEntity>,
   ) {}
 
@@ -73,7 +77,9 @@ export class CuentasController {
   async subir(@Param('id', ParseUUIDPipe) id: string, @UploadedFile() archivo: { buffer: Buffer } | undefined, @Req() req: Peticion) {
     const negocio = await this.propio(id, req.user.userId);
     if (!archivo) throw new BadRequestException('Falta la foto');
-    if (negocio.galeriaUrls.length >= MAX_FOTOS) throw new BadRequestException(`Máximo ${MAX_FOTOS} fotos`);
+    const { planes } = await this.ajustes.planes();
+    const maximo = planes[planVigente(negocio.plan, negocio.planVence, hoy())].fotos;
+    if (negocio.galeriaUrls.length >= maximo) throw new BadRequestException(`Tu plan permite ${maximo} fotos`);
     negocio.galeriaUrls = [...negocio.galeriaUrls, await guardarFoto(archivo.buffer)];
     await this.proveedores.save(negocio);
   }

@@ -2,6 +2,7 @@ export const metadata = { title: 'Política de privacidad — moquegua.info' };
 
 const SECCIONES = [
   ['Responsable', 'Moquegua Info, titular de moquegua.info.'],
+  ['Cuentas y reservas', 'Para la cuenta de puntos guardamos tu nombre, WhatsApp, clave cifrada, movimientos y cupones. En una reserva, tu nombre, WhatsApp y el detalle se comparten con el negocio elegido. La publicidad solo llega si la aceptaste y puedes darte de baja en tu cuenta.'],
   ['Qué datos recogemos', 'Los que escribes al registrar tu negocio (nombre comercial, categoría, ubicación, descripción, horarios y teléfonos de contacto), y la fecha y dirección IP de tu consentimiento.'],
   ['Para qué los usamos', 'Para publicar y moderar tu ficha en el directorio. Las comunicaciones comerciales solo se envían si marcaste esa opción por separado.'],
   ['Qué se publica', 'Los datos de la ficha aprobada son visibles para cualquier visitante, incluidos tus teléfonos de contacto.'],

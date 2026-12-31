@@ -8,3 +8,4 @@ export * from './usuario.ts';
 export * from './horario.ts';
 export * from './busqueda.ts';
 export * from './rutas.ts';
+export * from './planes.ts';
