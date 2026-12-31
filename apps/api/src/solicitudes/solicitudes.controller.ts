@@ -1,8 +1,8 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpException, Ip, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpException, Ip, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApiTags } from '@nestjs/swagger';
 import { Equals, IsString, Matches, MaxLength, MinLength } from 'class-validator';
-import { Repository } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL } from '@moqugua/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -32,9 +32,12 @@ export class CrearSolicitudDto {
   descripcion!: string;
 
   // Consentimiento expreso para pasar sus datos a los negocios (Ley N° 29733).
-  @Equals(true, { message: 'Debes autorizar el envío de tus datos' })
-  aceptaCompartir!: boolean;
+  @Equals(true, { message: 'Debes autorizar que los proveedores vean tu pedido' })
+  aceptaProveedores!: boolean;
 }
+
+type Peticion = { user: { userId: string } };
+const MAXIMO = 3;
 
 @ApiTags('solicitudes')
 @Controller()
@@ -57,12 +60,74 @@ export class SolicitudesController {
     if (recientes.length >= 3) throw new HttpException('Demasiados pedidos; intenta más tarde', 429);
     this.envios.set(ip, [...recientes, Date.now()]);
 
-    const { aceptaCompartir: _, ...datos } = dto;
+    const { aceptaProveedores: _, ...datos } = dto;
     const creada = await this.solicitudes.save(
-      this.solicitudes.create({ ...datos, categoriaSlug: categoria.slug, provinciaSlug: provincia.slug }),
+      this.solicitudes.create({ ...datos, categoriaSlug: categoria.slug, provinciaSlug: provincia.slug, publico: true }),
     );
     await this.consentimientos.registrar({ usuarioId: `solicitud:${creada.id}`, tipoDocumento: 'politica_de_privacidad', aceptado: true, ip });
     return { recibido: true };
+  }
+
+  // Solo proveedores ya aprobados: cualquiera puede registrarse y aquí hay teléfonos.
+  private async proveedorPropio(id: string, usuarioId: string) {
+    const p = await this.proveedores.findOneBy({ id, usuarioId });
+    if (!p) throw new NotFoundException();
+    if (p.estadoModeracion !== 'aprobado') throw new ForbiddenException('Tu ficha todavía no está aprobada');
+    return p;
+  }
+
+  private vista(s: SolicitudEntity, proveedorId: string) {
+    const tomado = s.interesados.includes(proveedorId);
+    return {
+      id: s.id,
+      nombre: s.nombre.split(' ')[0],
+      subcategoriaSlug: s.subcategoriaSlug,
+      distritoSlug: s.distritoSlug,
+      descripcion: s.descripcion,
+      creadoEn: s.creadoEn,
+      cupos: Math.max(0, MAXIMO - s.interesados.length),
+      // El número solo aparece para quien ya tomó el pedido.
+      whatsapp: tomado ? s.whatsapp : null,
+    };
+  }
+
+  // Pedidos abiertos del mismo servicio en la provincia, de los últimos 30 días.
+  @Get('mi-negocio/:id/pedidos')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('proveedor')
+  async paraProveedor(@Param('id', ParseUUIDPipe) id: string, @Req() req: Peticion) {
+    const p = await this.proveedorPropio(id, req.user.userId);
+    const lista = await this.solicitudes.find({
+      where: {
+        publico: true,
+        estado: 'nueva',
+        provinciaSlug: p.provinciaSlug,
+        ...(p.subcategoriaSlug ? { subcategoriaSlug: p.subcategoriaSlug } : { categoriaSlug: p.categoriaSlug }),
+        creadoEn: MoreThan(new Date(Date.now() - 30 * 86_400_000)),
+      },
+      order: { creadoEn: 'DESC' },
+      take: 50,
+    });
+    return lista.filter((s) => s.interesados.length < MAXIMO || s.interesados.includes(id)).map((s) => this.vista(s, id));
+  }
+
+  @Post('mi-negocio/:id/pedidos/:pedidoId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('proveedor')
+  async tomar(@Param('id', ParseUUIDPipe) id: string, @Param('pedidoId', ParseUUIDPipe) pedidoId: string, @Req() req: Peticion) {
+    const p = await this.proveedorPropio(id, req.user.userId);
+    // Con la fila bloqueada, dos proveedores a la vez no pueden pasar el máximo.
+    return this.solicitudes.manager.transaction(async (m) => {
+      const s = await m.findOne(SolicitudEntity, { where: { id: pedidoId }, lock: { mode: 'pessimistic_write' } });
+      const coincide = s && s.publico && s.estado === 'nueva' && s.provinciaSlug === p.provinciaSlug && (p.subcategoriaSlug ? s.subcategoriaSlug === p.subcategoriaSlug : s.categoriaSlug === p.categoriaSlug);
+      if (!coincide) throw new NotFoundException('Ese pedido ya no está disponible');
+      if (!s.interesados.includes(id)) {
+        if (s.interesados.length >= MAXIMO) throw new ConflictException('Ya lo tomaron 3 proveedores');
+        s.interesados = [...s.interesados, id];
+        await m.save(s);
+      }
+      return this.vista(s, id);
+    });
   }
 
   // Cada pedido llega con hasta 3 negocios sugeridos: mismo distrito primero,
@@ -84,7 +149,7 @@ export class SolicitudesController {
           .sort((a, b) => cercania(a) - cercania(b))
           .slice(0, 3)
           .map((p) => ({ id: p.id, nombre: p.razonSocialONombre, whatsapp: p.contacto?.whatsapp ?? null }));
-        return { ...s, sugeridos };
+        return { ...s, sugeridos, respondieron: s.interesados.length };
       }),
     );
   }

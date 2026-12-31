@@ -10,6 +10,8 @@ interface Solicitud {
   distritoSlug: string;
   descripcion: string;
   estado: 'nueva' | 'atendida';
+  publico: boolean;
+  respondieron: number;
   creadoEn: string;
   sugeridos: { id: string; nombre: string; whatsapp: string | null }[];
 }
@@ -35,6 +37,7 @@ export default async function SolicitudesPage() {
               <p className="mt-1 text-sm whitespace-pre-line">{s.descripcion}</p>
               <p className="mt-2 text-sm text-neutral-600">{s.nombre} · <a className="underline" href={`https://wa.me/${numero(s.whatsapp)}`} target="_blank" rel="noopener noreferrer">{s.whatsapp}</a></p>
               <div className="mt-3 border-t border-arena-200 pt-3 text-sm">
+                {s.publico && <p className="mb-2 text-neutral-600">Proveedores que pidieron el contacto: {s.respondieron} de 3.</p>}
                 <p className="font-semibold">Enviar a:</p>
                 {s.sugeridos.length === 0 && <p className="text-neutral-500">No hay negocios de este servicio en la provincia.</p>}
                 <ul className="mt-1 space-y-2">

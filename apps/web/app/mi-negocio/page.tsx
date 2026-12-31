@@ -5,6 +5,7 @@ import { apiNegocio } from '@/lib/negocio';
 import { borrarFoto, cambiarClave, guardar, salir } from './acciones';
 import { CamposHorario } from '@/components/CamposHorario';
 import { PanelNegocio } from './PanelNegocio';
+import { Pedidos } from './Pedidos';
 import { MisResenas } from './MisResenas';
 import { SubirFoto } from './SubirFoto';
 
@@ -19,6 +20,7 @@ const AVISOS: Record<string, string> = {
   clave: 'Clave cambiada.',
   plan: 'Pedido enviado. El equipo lo revisará.',
   cupon: 'Cupón enviado a revisión.',
+  pedido: 'Listo: ya puedes escribirle al cliente.',
   validado: 'Cupón válido: ya quedó usado.',
   error: 'No se pudo completar. Revisa los datos.',
 };
@@ -90,6 +92,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
             </div>
             <button className="boton w-full">Guardar cambios</button>
           </form>
+          <Pedidos id={n.id} />
           <PanelNegocio id={n.id} />
           <MisResenas id={n.id} />
         </section>

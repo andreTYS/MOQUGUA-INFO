@@ -8,6 +8,7 @@ import { hoy } from './common/util.js';
 import { ProveedorEntity } from './proveedores/proveedor.entity.js';
 import { CobroEntity, EstadisticaDiaEntity, ReservaEntity } from './planes/planes.entity.js';
 import { CuponEntity, LugarQrEntity, MovimientoEntity, ValeEntity } from './puntos/puntos.entity.js';
+import { SolicitudEntity } from './solicitudes/solicitud.entity.js';
 import { UsuarioEntity } from './usuarios/usuario.entity.js';
 
 // Demostración de planes, reservas, puntos y cupones. Todo lleva "(ejemplo)".
@@ -29,6 +30,7 @@ const movimientos = repo(MovimientoEntity);
 const cobros = repo(CobroEntity);
 const reservas = repo(ReservaEntity);
 const dias = repo(EstadisticaDiaEntity);
+const pedidos = repo(SolicitudEntity);
 
 // Limpieza de una demo anterior.
 const viejos = await proveedores.findBy({ razonSocialONombre: Like(MARCA) });
@@ -39,6 +41,7 @@ if (ids.length) {
   await dias.delete({ proveedorId: In(ids) });
   await proveedores.delete({ id: In(ids) });
 }
+await pedidos.delete({ nombre: Like(MARCA) });
 const cuentas = await usuarios.findBy([{ correo: CORREO }, { telefonoWhatsapp: TELEFONO, nombre: Like(MARCA) }]);
 const idsCuentas = cuentas.map((u) => u.id);
 const cuponesDemo = await cupones.findBy({ negocio: Like(MARCA) });
@@ -82,6 +85,8 @@ if (process.argv[2] === 'borrar') {
   );
   await dias.save(Array.from({ length: 14 }, (_, n) => ({ proveedorId: negocio.id, fecha: enDias(-n), visitas: 8 + ((n * 7) % 19), clics: (n * 3) % 6 })));
   await reservas.save(reservas.create({ proveedorId: negocio.id, codigo: randomBytes(3).toString('hex').toUpperCase(), nombre: 'Cliente de ejemplo', whatsapp: '900000000', fecha: enDias(3), hora: '11:00', detalle: 'Cata para dos personas' }));
+
+  await pedidos.save(pedidos.create({ nombre: 'Lucía (ejemplo)', whatsapp: '900000000', categoriaSlug: 'gastronomia-y-bebidas', subcategoriaSlug: 'bodegas-vitivinicolas', provinciaSlug: 'mariscal-nieto', distritoSlug: 'moquegua', descripcion: 'Pedido de demostración: busco una cata de piscos para 8 personas este sábado.', publico: true }));
 
   // Un segundo negocio con un pago por confirmar, para ver el flujo de Cobros.
   const otro = await proveedores.save(
