@@ -1,5 +1,5 @@
 // Modo sin conexión parcial (PRD secc. 7): primero la red; si no hay señal, la copia guardada.
-const CACHE = 'moqugua-v4';
+const CACHE = 'moqugua-v5';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.add('/emergencias')));
@@ -26,26 +26,5 @@ self.addEventListener('fetch', (e) => {
         return res;
       })
       .catch(async () => (await caches.match(e.request)) ?? (await caches.match('/emergencias')) ?? Response.error()),
-  );
-});
-
-self.addEventListener('push', (e) => {
-  const { titulo, texto, ruta } = e.data?.json() ?? {};
-  e.waitUntil(self.registration.showNotification(titulo ?? 'moquegua.info', { body: texto, icon: '/iconos/192.png', data: { ruta } }));
-});
-
-self.addEventListener('notificationclick', (e) => {
-  e.notification.close();
-  const url = new URL(e.notification.data?.ruta ?? '/', location.origin).href;
-  e.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (abiertas) => {
-      const ya = abiertas.find((c) => c.url === url);
-      if (ya) {
-        await ya.focus();
-        // Se recarga para que muestre la novedad.
-        return ya.navigate(url).catch(() => {});
-      }
-      return self.clients.openWindow(url);
-    }),
   );
 });

@@ -90,6 +90,8 @@ services:
     depends_on:
       - moqugua-api
     environment:
+      # Opcional: clave de Google Maps Embed API para las rutas.
+      GOOGLE_MAPS_KEY: ${GOOGLE_MAPS_KEY:-}
       API_URL_INTERNAL: http://moqugua-api:3000/api
       SITE_URL: https://${DOMINIO:-moquegua.info}
     labels:

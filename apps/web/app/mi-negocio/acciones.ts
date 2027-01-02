@@ -69,6 +69,7 @@ export async function guardar(f: FormData) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       descripcion: texto(f, 'descripcion'),
+      punto: texto(f, 'lat') ? { lat: Number(texto(f, 'lat')), lng: Number(texto(f, 'lng')) } : undefined,
       horariosAtencion: texto(f, 'horariosAtencion'),
       horario: leerHorario(f),
       servicios: f
@@ -120,17 +121,4 @@ export async function responder(f: FormData) {
     body: JSON.stringify({ respuesta: texto(f, 'respuesta') }),
   });
   await terminar(res, 'guardado');
-}
-
-export async function cotizarPedido(f: FormData) {
-  await terminar(await enviar(`/mi-negocio/${texto(f, 'id')}/pedidos/${texto(f, 'pedido')}`, { precio: Number(texto(f, 'precio')), mensaje: texto(f, 'mensaje') }), 'pedido');
-}
-
-export async function cambiarAvisos(id: string, datos: PushSubscriptionJSON, activar: boolean) {
-  const res = await apiNegocio(`/mi-negocio/${encodeURIComponent(id)}/avisos`, {
-    method: activar ? 'POST' : 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(activar ? datos : { endpoint: datos.endpoint }),
-  });
-  return res.ok;
 }

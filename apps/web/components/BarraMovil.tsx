@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bus, Gamepad2, House, LayoutGrid, Menu } from 'lucide-react';
+import { Bus, Gamepad2, House, Menu, Search } from 'lucide-react';
 
 const ITEMS = [
   { href: '/', texto: 'Inicio', Icono: House },
-  { href: '/directorio', texto: 'Directorio', Icono: LayoutGrid },
+  { href: '/mapa', texto: 'Buscar', Icono: Search },
   { href: '/transporte', texto: 'Cómo llego', Icono: Bus, central: true },
   { href: '/trivia', texto: 'Jugar', Icono: Gamepad2 },
   { href: '/mas', texto: 'Más', Icono: Menu },

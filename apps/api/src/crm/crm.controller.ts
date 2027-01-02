@@ -7,7 +7,6 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { ConsentimientoEntity } from '../consentimientos/consentimiento.entity.js';
 import { ProveedorEntity } from '../proveedores/proveedor.entity.js';
-import { SolicitudEntity } from '../solicitudes/solicitud.entity.js';
 import { UsuarioEntity } from '../usuarios/usuario.entity.js';
 import { AuditoriaEntity } from './auditoria.entity.js';
 
@@ -17,7 +16,6 @@ import { AuditoriaEntity } from './auditoria.entity.js';
 export class CrmController {
   constructor(
     @InjectRepository(ProveedorEntity) private readonly proveedores: Repository<ProveedorEntity>,
-    @InjectRepository(SolicitudEntity) private readonly solicitudes: Repository<SolicitudEntity>,
     @InjectRepository(ConsentimientoEntity) private readonly consentimientos: Repository<ConsentimientoEntity>,
     @InjectRepository(UsuarioEntity) private readonly usuarios: Repository<UsuarioEntity>,
     @InjectRepository(AuditoriaEntity) private readonly auditoria: Repository<AuditoriaEntity>,
@@ -53,13 +51,15 @@ export class CrmController {
   @Get('crm/clientes')
   @Roles('super_admin', 'operador')
   async clientes() {
-    const lista = await this.solicitudes.find({ order: { creadoEn: 'ASC' } });
-    return lista.map((s) => ({
-      nombre: s.nombre,
-      whatsapp: s.whatsapp,
-      distrito: s.distritoSlug,
-      pidio: s.subcategoriaSlug,
-      fecha: s.creadoEn.toISOString().slice(0, 10),
+    // Quienes tienen cuenta de puntos.
+    const lista = await this.usuarios.find({ where: { rol: 'local' }, order: { creadoEn: 'ASC' } });
+    const aceptados = await this.consentimientos.find({ where: { tipoDocumento: 'marketing_comercial', aceptado: true } });
+    const conPermiso = new Set(aceptados.map((c) => c.usuarioId));
+    return lista.map((u) => ({
+      nombre: u.nombre ?? '',
+      whatsapp: u.telefonoWhatsapp ?? u.correo?.split('@')[0] ?? '',
+      acepta_publicidad: conPermiso.has(u.id) || conPermiso.has(`jugador:${u.id}`) ? 'si' : 'no',
+      registrado: u.creadoEn.toISOString().slice(0, 10),
     }));
   }
 

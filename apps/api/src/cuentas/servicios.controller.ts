@@ -1,10 +1,12 @@
 import { BadRequestException, Body, ConflictException, Controller, Ip, Post } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApiTags } from '@nestjs/swagger';
-import { Equals, IsBoolean, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { Equals, IsBoolean, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateNested } from 'class-validator';
 import { Repository } from 'typeorm';
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL, correoDeWhatsapp } from '@moqugua/shared';
-import { limitador } from '../common/util.js';
+import { PuntoDto } from './cuentas.dto.js';
+import { aGeoJson, limitador } from '../common/util.js';
 import { ConsentimientosService } from '../consentimientos/consentimientos.service.js';
 import { ProveedorEntity } from '../proveedores/proveedor.entity.js';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
@@ -33,6 +35,12 @@ export class AltaServicioDto {
   @IsString()
   @MaxLength(300)
   descripcion?: string;
+
+  // Dónde atiende, para que salga en el mapa.
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PuntoDto)
+  punto?: PuntoDto;
 
   @Equals(true, { message: 'Debes aceptar las condiciones y la privacidad' })
   acepta!: boolean;
@@ -63,7 +71,7 @@ export class ServiciosController {
     const correo = correoDeWhatsapp(dto.whatsapp);
     if (await this.usuarios.findByCorreo(correo)) throw new ConflictException('Ese número ya tiene cuenta: ingresa con él');
     const u = await this.usuarios.crear({ nombre: dto.nombre.trim(), correo, password: dto.clave, rol: 'proveedor' });
-    // La ficha queda pendiente: puede cotizar ya, pero no sale en el directorio hasta que el equipo la apruebe.
+    // La ficha queda pendiente: no sale en el directorio hasta que el equipo la apruebe.
     const p = await this.proveedores.save(
       this.proveedores.create({
         razonSocialONombre: dto.nombre.trim(),
@@ -74,6 +82,7 @@ export class ServiciosController {
         descripcion: dto.descripcion?.trim() || undefined,
         contacto: { whatsapp: dto.whatsapp },
         usuarioId: u.id,
+        ubicacion: dto.punto && (aGeoJson(dto.punto) as unknown as string),
       }),
     );
     const usuarioId = `proveedor:${p.id}`;

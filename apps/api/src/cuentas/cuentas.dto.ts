@@ -1,4 +1,4 @@
-import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, IsUrl, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, IsUrl, ValidateIf, ValidateNested, IsLatitude, IsLongitude } from 'class-validator';
 import { Type } from 'class-transformer';
 import { HorarioDto } from '../proveedores/dto/horario.dto.js';
 import type { MetodoPago } from '@moqugua/shared';
@@ -19,7 +19,18 @@ export class RespuestaDto {
 }
 
 // Lo único que el dueño puede cambiar. Nombre, categoría, estado y sello no.
+export class PuntoDto {
+  @IsLatitude()
+  lat!: number;
+
+  @IsLongitude()
+  lng!: number;
+}
+
 export class EditarNegocioDto {
+  @IsOptional() @ValidateNested() @Type(() => PuntoDto)
+  punto?: PuntoDto;
+
   @IsOptional() @IsString() @MaxLength(800)
   descripcion?: string;
 

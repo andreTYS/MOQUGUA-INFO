@@ -5,14 +5,13 @@ import * as bcrypt from 'bcryptjs';
 import { In, Like, type ObjectLiteral, type Repository } from 'typeorm';
 import { correoDeWhatsapp } from '@moqugua/shared';
 import { AppModule } from './app.module.js';
-import { hoy } from './common/util.js';
+import { aGeoJson, hoy } from './common/util.js';
 import { ProveedorEntity } from './proveedores/proveedor.entity.js';
 import { CobroEntity, EstadisticaDiaEntity, ReservaEntity } from './planes/planes.entity.js';
 import { CuponEntity, LugarQrEntity, MovimientoEntity, ValeEntity } from './puntos/puntos.entity.js';
-import { PropuestaEntity, SolicitudEntity } from './solicitudes/solicitud.entity.js';
 import { UsuarioEntity } from './usuarios/usuario.entity.js';
 
-// Demostración de servicios con cotización, planes, reservas, puntos y cupones. Todo lleva "(ejemplo)".
+// Demostración de servicios publicados, planes, reservas, puntos y cupones. Todo lleva "(ejemplo)".
 //   node dist/demo-fases.js          crea (o recrea) la demo y muestra las cuentas
 //   node dist/demo-fases.js borrar   quita solo lo de la demo
 // La clave (una sola para todas las cuentas de la demo) se genera al azar: el repositorio es público.
@@ -40,22 +39,16 @@ const movimientos = repo(MovimientoEntity);
 const cobros = repo(CobroEntity);
 const reservas = repo(ReservaEntity);
 const dias = repo(EstadisticaDiaEntity);
-const pedidos = repo(SolicitudEntity);
 
 // Limpieza de una demo anterior.
 const viejos = await proveedores.findBy({ razonSocialONombre: Like(MARCA) });
 const ids = viejos.map((p) => p.id);
 if (ids.length) {
-  await repo(PropuestaEntity).delete({ proveedorId: In(ids) });
   await cobros.delete({ proveedorId: In(ids) });
   await reservas.delete({ proveedorId: In(ids) });
   await dias.delete({ proveedorId: In(ids) });
   await proveedores.delete({ id: In(ids) });
 }
-const propuestas = repo(PropuestaEntity);
-const pedidosDemo = await pedidos.findBy({ nombre: Like(MARCA) });
-if (pedidosDemo.length) await propuestas.delete({ solicitudId: In(pedidosDemo.map((s) => s.id)) });
-await pedidos.delete({ nombre: Like(MARCA) });
 const correos = [...CORREOS, ...PRESTADORES.map((p) => correoDeWhatsapp(p[3]))];
 const cuentas = [
   ...(await usuarios.findBy({ correo: In(correos) })),
@@ -84,39 +77,26 @@ if (process.argv[2] === 'borrar') {
   const enDias = (n: number) => new Date(Date.parse(hoy()) + n * 86_400_000).toISOString().slice(0, 10);
   const cuenta = (correo: string) => usuarios.save(usuarios.create({ correo, passwordHash: hash, rol: 'proveedor' }));
   const ficha = (datos: Partial<ProveedorEntity>) =>
-    proveedores.save(proveedores.create({ provinciaSlug: 'mariscal-nieto', distritoSlug: 'moquegua', contacto: { whatsapp: '900000000' }, estadoModeracion: 'aprobado', ...datos }));
+    proveedores.save(proveedores.create({ provinciaSlug: 'mariscal-nieto', distritoSlug: 'moquegua', contacto: { whatsapp: '900000000' }, ubicacion: aGeoJson({ lat: -17.1934, lng: -70.9357 }) as unknown as string, estadoModeracion: 'aprobado', ...datos }));
 
   // Quienes ofrecen servicios (ingresan con su WhatsApp).
   const prestadores: ProveedorEntity[] = [];
   for (const [nombre, subcategoriaSlug, categoriaSlug, whatsapp, distritoSlug, aprobado, texto] of PRESTADORES) {
     const u = await cuenta(correoDeWhatsapp(whatsapp));
+    const i = prestadores.length;
     prestadores.push(
-      await ficha({ razonSocialONombre: `${nombre} (ejemplo)`, subcategoriaSlug, categoriaSlug, distritoSlug, contacto: { whatsapp }, descripcion: `Ficha de demostración. ${texto}`, estadoModeracion: aprobado ? 'aprobado' : 'pendiente', usuarioId: u.id, servicios: [{ nombre: 'Visita y diagnóstico', precio: 'S/ 20' }] }),
+      await ficha({ razonSocialONombre: `${nombre} (ejemplo)`, subcategoriaSlug, categoriaSlug, distritoSlug, contacto: { whatsapp }, descripcion: `Ficha de demostración. ${texto}`, estadoModeracion: aprobado ? 'aprobado' : 'pendiente', usuarioId: u.id, ubicacion: aGeoJson({ lat: -17.19 - i * 0.0022, lng: -70.935 + (i % 3) * 0.003 }) as unknown as string, servicios: [{ nombre: 'Visita y diagnóstico', precio: 'S/ 20' }] }),
     );
   }
 
   // Negocios con local.
   const [bodegaCuenta, picanteriaCuenta, hospedajeCuenta] = [await cuenta(CORREOS[0]), await cuenta(CORREOS[1]), await cuenta(CORREOS[2])];
-  const negocio = await ficha({ razonSocialONombre: 'Bodega El Alambique (ejemplo)', categoriaSlug: 'gastronomia-y-bebidas', subcategoriaSlug: 'bodegas-vitivinicolas', descripcion: 'Ficha de demostración. Catas y venta de vinos y piscos.', horario: { dias: [1, 2, 3, 4, 5, 6], abre: '09:00', cierra: '19:00' }, metodosPagoAceptados: ['efectivo', 'yape'], selloVerificado: true, plan: 'premium', planVence: enDias(30), usuarioId: bodegaCuenta.id });
-  const otro = await ficha({ razonSocialONombre: 'Picantería Doña Rosa (ejemplo)', categoriaSlug: 'gastronomia-y-bebidas', subcategoriaSlug: 'picanterias', descripcion: 'Ficha de demostración. Comida típica moqueguana.', usuarioId: picanteriaCuenta.id });
-  await ficha({ razonSocialONombre: 'Hospedaje Los Portales (ejemplo)', categoriaSlug: 'turismo-y-hospitalidad', subcategoriaSlug: 'hospedajes', descripcion: 'Ficha de demostración. Habitaciones cerca de la plaza.', plan: 'profesional', planVence: enDias(60), usuarioId: hospedajeCuenta.id });
+  const negocio = await ficha({ razonSocialONombre: 'Bodega El Alambique (ejemplo)', ubicacion: aGeoJson({ lat: -17.1975, lng: -70.9325 }) as unknown as string, categoriaSlug: 'gastronomia-y-bebidas', subcategoriaSlug: 'bodegas-vitivinicolas', descripcion: 'Ficha de demostración. Catas y venta de vinos y piscos.', horario: { dias: [1, 2, 3, 4, 5, 6], abre: '09:00', cierra: '19:00' }, metodosPagoAceptados: ['efectivo', 'yape'], selloVerificado: true, plan: 'premium', planVence: enDias(30), usuarioId: bodegaCuenta.id });
+  const otro = await ficha({ razonSocialONombre: 'Picantería Doña Rosa (ejemplo)', ubicacion: aGeoJson({ lat: -17.1915, lng: -70.9388 }) as unknown as string, categoriaSlug: 'gastronomia-y-bebidas', subcategoriaSlug: 'picanterias', descripcion: 'Ficha de demostración. Comida típica moqueguana.', usuarioId: picanteriaCuenta.id });
+  await ficha({ razonSocialONombre: 'Hospedaje Los Portales (ejemplo)', ubicacion: aGeoJson({ lat: -17.1938, lng: -70.9341 }) as unknown as string, categoriaSlug: 'turismo-y-hospitalidad', subcategoriaSlug: 'hospedajes', descripcion: 'Ficha de demostración. Habitaciones cerca de la plaza.', plan: 'profesional', planVence: enDias(60), usuarioId: hospedajeCuenta.id });
   await dias.save([negocio, otro, ...prestadores].flatMap((p, i) => Array.from({ length: 14 }, (_, n) => ({ proveedorId: p.id, fecha: enDias(-n), visitas: 4 + ((n * 7 + i * 3) % 19), clics: (n + i) % 6 }))));
   await reservas.save(reservas.create({ proveedorId: negocio.id, codigo: randomBytes(3).toString('hex').toUpperCase(), nombre: 'Cliente de ejemplo', whatsapp: '900000000', fecha: enDias(3), hora: '11:00', detalle: 'Cata para dos personas' }));
   await cobros.save(cobros.create({ proveedorId: otro.id, plan: 'profesional', meses: 1, monto: 30, metodo: 'yape', operacion: `DEMO-${azar()}` }));
-
-  // Pedidos de clientes: uno con dos precios, uno sin respuesta y uno ya elegido.
-  const pedir = (nombre: string, subcategoriaSlug: string, categoriaSlug: string, descripcion: string) =>
-    pedidos.save(pedidos.create({ nombre: `${nombre} (ejemplo)`, whatsapp: '900000000', categoriaSlug, subcategoriaSlug, provinciaSlug: 'mariscal-nieto', distritoSlug: 'moquegua', descripcion, publico: true, token: randomBytes(16).toString('hex') }));
-  const ofrecer = (solicitudId: string, p: ProveedorEntity, precio: number, mensaje: string) => propuestas.save(propuestas.create({ solicitudId, proveedorId: p.id, precio, mensaje }));
-  const [pedro, marta, ana, luis] = prestadores;
-  const fuga = await pedir('Lucía', 'gasfiteria', 'oficios-y-hogar', 'Se rompió la tubería del lavadero, la necesito hoy.');
-  await ofrecer(fuga.id, pedro, 80, 'Voy a las 5 p. m. Incluye materiales.');
-  await ofrecer(fuga.id, marta, 65, 'Puedo ir mañana temprano.');
-  const luz = await pedir('Mario', 'electricidad', 'oficios-y-hogar', 'Se va la luz cada vez que prendo la terma.');
-  const puerta = await pedir('Elena', 'carpinteria', 'oficios-y-hogar', 'Arreglar una puerta que no cierra.');
-  const elegida = await ofrecer(puerta.id, luis, 45, 'Voy el sábado por la mañana.');
-  await pedidos.update(puerta.id, { elegidaId: elegida.id, estado: 'atendida' });
-  await pedir('Hugo', 'bodegas-vitivinicolas', 'gastronomia-y-bebidas', 'Busco una cata de piscos para 8 personas este sábado.');
 
   await cupones.save(
     [
@@ -147,11 +127,6 @@ NEGOCIOS  ${sitio}/mi-negocio/ingresar  (usuario = correo)
 
 JUGADORES  ${sitio}/puntos  (usuario = WhatsApp)
 ${JUGADORES.map((j) => `  ${j[1]}  ${j[0]}, ${j[2]} puntos`).join('\n')}
-
-PEDIDOS DE CLIENTES
-  Con 2 precios, para elegir:  ${sitio}/pedido/${fuga.token}
-  Sin respuestas todavía:      ${sitio}/pedido/${luz.token}
-  Ya elegido:                  ${sitio}/pedido/${puerta.token}
 
 Sellos QR
 ${sitios.map((s) => `  ${sitio}/checkin/${s.codigo}`).join('\n')}

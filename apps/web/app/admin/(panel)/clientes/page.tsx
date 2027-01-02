@@ -11,7 +11,7 @@ export default async function ClientesPage() {
         <p className="mt-1 text-sm text-neutral-600">Son datos personales: envía publicidad solo a quien la aceptó.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a href="/admin/exportar/negocios" className="boton">Descargar negocios (Excel)</a>
-          <a href="/admin/exportar/clientes" className="boton-suave">Descargar clientes que pidieron servicios</a>
+          <a href="/admin/exportar/clientes" className="boton-suave">Descargar usuarios de puntos</a>
         </div>
       </section>
       <section>

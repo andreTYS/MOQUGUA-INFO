@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { Repository } from 'typeorm';
 import { AuthService } from '../auth/auth.service.js';
+import { aGeoJson } from '../common/util.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
@@ -62,8 +63,9 @@ export class CuentasController {
   @Roles('proveedor')
   async editar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: EditarNegocioDto, @Req() req: Peticion) {
     const negocio = await this.propio(id, req.user.userId);
-    const { whatsapp, telefono, sitioWeb, redesSociales, ...campos } = dto;
+    const { whatsapp, telefono, sitioWeb, redesSociales, punto, ...campos } = dto;
     Object.assign(negocio, campos);
+    if (punto) negocio.ubicacion = aGeoJson(punto) as unknown as string;
     if (whatsapp !== undefined || telefono !== undefined) {
       negocio.contacto = { ...negocio.contacto, whatsapp: whatsapp || undefined, telefono: telefono || undefined };
     }

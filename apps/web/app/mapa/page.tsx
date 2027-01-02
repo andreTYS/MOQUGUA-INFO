@@ -1,22 +1,18 @@
 import type { Metadata } from 'next';
-import { Mapa } from '@/components/Mapa';
 import { todosLosNegocios, type Ficha } from '@/lib/datos';
+import { Explorar, type Lugar } from './Explorar';
 
-export const metadata: Metadata = { title: 'Mapa de negocios' };
+export const metadata: Metadata = { title: 'Buscar en el mapa' };
 export const dynamic = 'force-dynamic';
 
 type ConPunto = Ficha & { ubicacion?: { coordinates: [number, number] } | null };
 
-export default async function MapaPage() {
-  const items = await todosLosNegocios();
-  const puntos = (items as ConPunto[]).flatMap((p) =>
-    p.ubicacion ? [{ id: p.id, nombre: p.razonSocialONombre, lng: p.ubicacion.coordinates[0], lat: p.ubicacion.coordinates[1] }] : [],
+export default async function MapaPage({ searchParams }: { searchParams: Promise<{ q?: string; categoria?: string }> }) {
+  const inicial = await searchParams;
+  const lugares: Lugar[] = ((await todosLosNegocios()) as ConPunto[]).flatMap((p) =>
+    p.ubicacion
+      ? [{ id: p.id, nombre: p.razonSocialONombre, categoria: p.categoriaSlug, subcategoria: p.subcategoriaSlug, distrito: p.distritoSlug, direccion: p.direccionReferencial, lat: p.ubicacion.coordinates[1], lng: p.ubicacion.coordinates[0], whatsapp: p.contacto?.whatsapp, telefono: p.contacto?.telefono, sello: p.selloVerificado, horario: p.horario }]
+      : [],
   );
-  return (
-    <main className="contenedor py-6">
-      <h1 className="text-3xl font-semibold text-vino-900">Mapa de negocios</h1>
-      <p className="mt-1 mb-4 text-sm text-neutral-600">{puntos.length} negocios con ubicación. Toca un punto para ver su ficha.</p>
-      <Mapa puntos={puntos} />
-    </main>
-  );
+  return <Explorar key={`${inicial.q}|${inicial.categoria}`} lugares={lugares} clave={process.env.GOOGLE_MAPS_KEY || undefined} inicial={inicial} />;
 }

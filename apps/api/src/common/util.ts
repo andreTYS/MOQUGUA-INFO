@@ -13,3 +13,6 @@ export function limitador(maximo: number, ventanaMs: number) {
     usos.set(clave, [...recientes, ahora]);
   };
 }
+
+// PostGIS guarda primero la longitud.
+export const aGeoJson = ({ lat, lng }: { lat: number; lng: number }) => ({ type: 'Point' as const, coordinates: [lng, lat] });

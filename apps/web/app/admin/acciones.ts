@@ -89,16 +89,6 @@ export async function moderarResena(f: FormData) {
   revalidatePath('/', 'layout');
 }
 
-export async function atenderSolicitud(f: FormData) {
-  await apiAdmin(`/admin/solicitudes/${texto(f, 'id')}/atendida`, { method: 'PATCH' });
-  revalidatePath('/admin/solicitudes');
-}
-
-export async function borrarSolicitud(f: FormData) {
-  await apiAdmin(`/admin/solicitudes/${texto(f, 'id')}`, { method: 'DELETE' });
-  revalidatePath('/admin/solicitudes');
-}
-
 export async function borrarFotoAdmin(f: FormData) {
   await apiAdmin(`/admin/proveedores/${texto(f, 'id')}/fotos/${encodeURIComponent(texto(f, 'foto'))}`, { method: 'DELETE' });
   revalidatePath('/', 'layout');

@@ -5,9 +5,8 @@ import { apiNegocio } from '@/lib/negocio';
 import { borrarFoto, cambiarClave, guardar, salir } from './acciones';
 import { CamposHorario } from '@/components/CamposHorario';
 import { PanelNegocio } from './PanelNegocio';
-import { Pedidos } from './Pedidos';
-import { AvisosNegocio } from './AvisosNegocio';
 import { MisResenas } from './MisResenas';
+import { MiUbicacion } from '@/components/MiUbicacion';
 import { SubirFoto } from './SubirFoto';
 
 export const metadata: Metadata = { title: 'Mi negocio', robots: { index: false } };
@@ -21,7 +20,6 @@ const AVISOS: Record<string, string> = {
   clave: 'Clave cambiada.',
   plan: 'Pedido enviado. El equipo lo revisará.',
   cupon: 'Cupón enviado a revisión.',
-  pedido: 'Propuesta enviada. Si el cliente te elige, verás su WhatsApp aquí.',
   validado: 'Cupón válido: ya quedó usado.',
   error: 'No se pudo completar. Revisa los datos.',
 };
@@ -49,9 +47,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
           <p className="mt-1 text-sm text-neutral-600">{n.visitasPerfil} visitas · {n.clicsWhatsapp} clics a WhatsApp</p>
           {n.estadoModeracion === 'aprobado' && <Link href={`/proveedores/${n.id}`} className="text-sm font-semibold text-vino-700">Ver mi ficha pública →</Link>}
 
-          {n.estadoModeracion === 'pendiente' && <p className="mt-2 rounded-xl bg-arena-100 p-3 text-sm">Ya puedes enviar precios. Tu ficha saldrá en el directorio cuando el equipo la apruebe.</p>}
-          <div className="mt-4"><AvisosNegocio id={n.id} /></div>
-          <Pedidos id={n.id} />
+          {n.estadoModeracion === 'pendiente' && <p className="mt-2 rounded-xl bg-arena-100 p-3 text-sm">Completa tu ficha. Saldrá en el directorio y en el mapa cuando el equipo la apruebe.</p>}
           <h3 className="mt-5 text-sm font-semibold">Fotos ({n.galeriaUrls.length})</h3>
           <div className="mt-2 flex flex-wrap items-start gap-3">
             {n.galeriaUrls.map((foto) => (
@@ -81,6 +77,7 @@ export default async function MiNegocioPage({ searchParams }: { searchParams: Pr
                 </div>
               ))}
             </fieldset>
+            <MiUbicacion guardada={!!(n as { ubicacion?: unknown }).ubicacion} />
             <label className="block text-sm font-medium">Dirección o referencia<input name="direccionReferencial" maxLength={160} defaultValue={n.direccionReferencial ?? ''} className="campo mt-1" /></label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium">WhatsApp<input name="whatsapp" type="tel" defaultValue={n.contacto?.whatsapp ?? ''} className="campo mt-1" /></label>

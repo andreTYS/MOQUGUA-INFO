@@ -9,7 +9,6 @@ import { ProveedoresModule } from './proveedores/proveedores.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { ConsentimientosModule } from './consentimientos/consentimientos.module.js';
 import { HubCulturalModule } from './hub-cultural/hub-cultural.module.js';
-import { SolicitudesModule } from './solicitudes/solicitudes.module.js';
 import { CuentasModule } from './cuentas/cuentas.module.js';
 import { AtencionModule } from './atencion/atencion.module.js';
 import { CrmModule } from './crm/crm.module.js';
@@ -20,7 +19,6 @@ import { PlanesModule } from './planes/planes.module.js';
 import { PuntosModule } from './puntos/puntos.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
-import { AvisosModule } from './avisos/avisos.module.js';
 import { typeOrmConfig } from './config/typeorm.config.js';
 
 @Module({
@@ -38,13 +36,11 @@ import { typeOrmConfig } from './config/typeorm.config.js';
     CrmModule,
     AtencionModule,
     CuentasModule,
-    SolicitudesModule,
     JuegosModule,
     TransporteModule,
     AjustesModule,
     PlanesModule,
     PuntosModule,
-    AvisosModule,
   ],
   controllers: [AppController],
   providers: [AppService],

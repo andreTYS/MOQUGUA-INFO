@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
-import { BadgeCheck, Globe, Bus, Navigation, Phone } from 'lucide-react';
+import { BadgeCheck, Globe, Navigation, Phone } from 'lucide-react';
+import { RutaGoogle } from '@/components/RutaGoogle';
 import { Reservar } from '@/components/Reservar';
 import { Resenas, type Resena } from '@/components/Resenas';
 import { EstadoHorario } from '@/components/EstadoHorario';
@@ -18,6 +19,8 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
 
   const lugar = [p.direccionReferencial, distrito(p.distritoSlug)?.nombre, provincia(p.provinciaSlug)?.nombre].filter(Boolean).join(', ');
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.razonSocialONombre}, ${lugar}, Moquegua, Perú`)}`;
+  const coordenadas = (p as { ubicacion?: { coordinates: [number, number] } | null }).ubicacion?.coordinates;
+  const punto = coordenadas && { lat: coordenadas[1], lng: coordenadas[0] };
   const datosEstructurados = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -64,6 +67,12 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
               </ul>
             </section>
           )}
+          {punto && (
+            <section className="mt-6">
+              <h2 className="rotulo mb-2">Cómo llegar</h2>
+              <RutaGoogle destino={punto} nombre={p.razonSocialONombre} clave={process.env.GOOGLE_MAPS_KEY || undefined} />
+            </section>
+          )}
           <dl className="mt-8 grid gap-5 border-t border-arena-200 pt-6 text-sm sm:grid-cols-2">
             <div><dt className="rotulo">Ubicación</dt><dd className="mt-1">{lugar}</dd></div>
             {(p.horario || p.horariosAtencion) && <div><dt className="rotulo">Horario</dt><dd className="mt-1">{p.horario && <span className="block">{textoHorario(p.horario)}</span>}{p.horariosAtencion}</dd></div>}
@@ -74,11 +83,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
           <h2 className="text-lg font-semibold">Contacto</h2>
           {p.contacto?.whatsapp && <BotonWhatsapp proveedorId={p.id} whatsapp={p.contacto.whatsapp} />}
           {p.contacto?.telefono && <a href={`tel:${p.contacto.telefono}`} className="boton-suave w-full"><Phone className="h-4 w-4" aria-hidden="true" /> Llamar</a>}
-          {(p as { ubicacion?: { coordinates: [number, number] } | null }).ubicacion && (
-            <Link href={`/transporte?destino=${(p as { ubicacion?: { coordinates: [number, number] } }).ubicacion!.coordinates.slice().reverse().join(',')}`} className="boton-suave w-full"><Bus className="h-4 w-4" aria-hidden="true" /> Llegar en combi</Link>
-          )}
-          <a href={mapa} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Navigation className="h-4 w-4" aria-hidden="true" /> Cómo llegar</a>
-          <a href={`https://waze.com/ul?q=${encodeURIComponent(lugar)}&navigate=yes`} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Navigation className="h-4 w-4" aria-hidden="true" /> Abrir en Waze</a>
+          {!punto && <a href={mapa} target="_blank" rel="noopener noreferrer" className="boton-suave w-full"><Navigation className="h-4 w-4" aria-hidden="true" /> Cómo llegar</a>}
           {[p.contacto?.sitioWeb, ...(p.contacto?.redesSociales ?? [])].filter((u) => u && /^https?:\/\//i.test(u)).map((u) => (
             <a key={u} href={u} target="_blank" rel="noopener noreferrer nofollow" className="boton-suave w-full"><Globe className="h-4 w-4" aria-hidden="true" /> {new URL(u!).hostname.replace(/^www\./, '')}</a>
           ))}
