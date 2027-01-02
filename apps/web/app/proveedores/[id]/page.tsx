@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
-import { BadgeCheck, Globe, Navigation, Phone } from 'lucide-react';
+import { BadgeCheck, Globe, MapPin, Navigation, Phone } from 'lucide-react';
 import { RutaGoogle } from '@/components/RutaGoogle';
 import { Reservar } from '@/components/Reservar';
 import { Resenas, type Resena } from '@/components/Resenas';
 import { EstadoHorario } from '@/components/EstadoHorario';
 import { ReportarDato } from '@/components/ReportarDato';
 import { textoHorario } from '@/lib/horario';
-import { Icono } from '@/components/Icono';
+import { Icono, colorCategoria } from '@/components/Icono';
 import { METODOS_PAGO, categoria, distrito, pedir, provincia, subcategoria, urlFoto, type Ficha } from '@/lib/datos';
 
 export default async function FichaProveedorPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,26 +37,33 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
       <nav className="text-sm text-neutral-500">
         <Link href="/directorio">Directorio</Link> / <Link href={`/directorio?categoriaSlug=${p.categoriaSlug}`}>{categoria(p.categoriaSlug)?.nombre}</Link>
       </nav>
-      <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <article className="tarjeta p-6 md:p-8">
-          <div className="flex items-start gap-4">
-            <span className="insignia h-14 w-14 md:h-16 md:w-16"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
-            <div>
-              <EstadoHorario horario={p.horario} />
-              <h1 className="text-2xl font-semibold text-vino-900 md:text-3xl">{p.razonSocialONombre}</h1>
-              <p className="mt-1 text-sm font-medium text-sol-500">{subcategoria(p.subcategoriaSlug)?.nombre ?? categoria(p.categoriaSlug)?.nombre}</p>
-              {p.selloVerificado && <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-olivo-600"><BadgeCheck className="h-4 w-4" aria-hidden="true" /> Proveedor verificado</p>}
-            </div>
-          </div>
-          {!!p.galeriaUrls?.length && (
-            <div className="-mx-6 mt-6 flex snap-x gap-3 overflow-x-auto px-6 md:mx-0 md:px-0">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px] lg:grid-rows-[auto_1fr] lg:gap-6">
+        <header className="tarjeta overflow-hidden" style={colorCategoria(p.categoriaSlug)}>
+          {p.galeriaUrls?.length ? (
+            <div className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
               {p.galeriaUrls.map((foto, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={foto} src={urlFoto(foto)} alt={`Foto ${i + 1} de ${p.razonSocialONombre}`} className="h-52 w-[85%] shrink-0 snap-center rounded-2xl object-cover sm:w-72" />
+                <img key={foto} src={urlFoto(foto)} alt={`Foto ${i + 1} de ${p.razonSocialONombre}`} className="h-56 w-full shrink-0 snap-center object-cover md:h-72" />
               ))}
             </div>
+          ) : (
+            <div className="banda-cat relative h-28 overflow-hidden md:h-36">
+              <div className="absolute -right-3 -bottom-6 text-white/25"><Icono nombre={p.categoriaSlug} className="h-36 w-36" /></div>
+            </div>
           )}
-          {p.descripcion && <p className="mt-6 leading-relaxed whitespace-pre-line">{p.descripcion}</p>}
+          <div className="relative px-5 pb-5 md:px-8">
+            <span className="insignia-cat -mt-8 h-16 w-16 !rounded-3xl border-4 border-(--superficie)"><Icono nombre={p.categoriaSlug} className="h-8 w-8" /></span>
+            <h1 className="mt-3 text-2xl font-semibold text-vino-900 md:text-3xl">{p.razonSocialONombre}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="etiqueta-cat">{subcategoria(p.subcategoriaSlug)?.nombre ?? categoria(p.categoriaSlug)?.nombre}</span>
+              <EstadoHorario horario={p.horario} />
+              {p.selloVerificado && <span className="flex items-center gap-1 text-sm font-semibold text-olivo-600"><BadgeCheck className="h-4 w-4" aria-hidden="true" /> Verificado</span>}
+            </div>
+            <p className="mt-2 flex items-start gap-1.5 text-sm text-neutral-600"><MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {lugar}</p>
+          </div>
+        </header>
+        <article className="tarjeta order-last p-5 md:p-8 lg:order-none lg:col-start-1">
+          {p.descripcion && <p className=" leading-relaxed whitespace-pre-line">{p.descripcion}</p>}
           {!!p.servicios?.length && (
             <section className="mt-6">
               <h2 className="rotulo">Servicios y precios</h2>
@@ -79,7 +86,7 @@ export default async function FichaProveedorPage({ params }: { params: Promise<{
             {!!p.metodosPagoAceptados?.length && <div><dt className="rotulo">Medios de pago</dt><dd className="mt-1">{p.metodosPagoAceptados.map((m) => METODOS_PAGO[m] ?? m).join(' · ')}</dd></div>}
           </dl>
         </article>
-        <aside className="tarjeta order-first space-y-3 p-5 lg:order-none lg:self-start lg:p-6">
+        <aside className="tarjeta space-y-3 p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:p-6">
           <h2 className="text-lg font-semibold">Contacto</h2>
           {p.contacto?.whatsapp && <BotonWhatsapp proveedorId={p.id} whatsapp={p.contacto.whatsapp} />}
           {p.contacto?.telefono && <a href={`tel:${p.contacto.telefono}`} className="boton-suave w-full"><Phone className="h-4 w-4" aria-hidden="true" /> Llamar</a>}

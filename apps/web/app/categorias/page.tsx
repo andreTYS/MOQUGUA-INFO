@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATEGORIAS_PRINCIPALES } from '@moqugua/shared';
-import { Icono } from '@/components/Icono';
+import { Icono, colorCategoria } from '@/components/Icono';
 import { pedir } from '@/lib/datos';
 
 export const metadata: Metadata = {
@@ -31,9 +31,9 @@ export default async function CategoriasPage() {
         {CATEGORIAS_PRINCIPALES.map((c) => {
           const propias = conteo.filter((f) => f.categoria === c.slug);
           return (
-            <section key={c.slug} id={c.slug} className="tarjeta scroll-mt-20 p-4 md:p-5">
+            <section key={c.slug} id={c.slug} style={colorCategoria(c.slug)} className="tarjeta scroll-mt-20 p-4 md:p-5">
               <Link href={`/directorio?categoriaSlug=${c.slug}`} className="flex items-center gap-3">
-                <span className="insignia h-12 w-12">
+                <span className="insignia-cat h-12 w-12">
                   <Icono nombre={c.slug} className="h-6 w-6" />
                 </span>
                 <span>

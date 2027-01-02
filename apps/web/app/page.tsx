@@ -8,7 +8,7 @@ import { SelectorModo } from '@/components/SelectorModo';
 import { BuscadorDirectorio } from '@/components/BuscadorDirectorio';
 import { FondoPortada } from '@/components/FondoPortada';
 import { TarjetaProveedor } from '@/components/TarjetaProveedor';
-import { Icono } from '@/components/Icono';
+import { Icono, colorCategoria } from '@/components/Icono';
 import { CalendarDays, Bus, Map as MapaIcono, ArrowRight, Wrench } from 'lucide-react';
 import { COOKIE_MODO } from '@/lib/modo';
 import { PAGINA_VACIA, TIPOS_ARTICULO, pedir, subcategoria, type Articulo, type Pagina } from '@/lib/datos';
@@ -38,8 +38,8 @@ export default async function HomePage() {
       <Link href="/categorias" className="mt-2 inline-block text-sm font-semibold text-vino-600">Ver todas las categorías →</Link>
       <div className="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {CATEGORIAS_PRINCIPALES.map((c) => (
-          <Link key={c.slug} href={`/directorio?categoriaSlug=${c.slug}`} className="tarjeta-enlace flex flex-col items-center gap-2.5 px-2 py-4 text-center sm:flex-row sm:items-start sm:gap-4 sm:p-5 sm:text-left">
-            <span className="insignia h-12 w-12">
+          <Link key={c.slug} style={colorCategoria(c.slug)} href={`/directorio?categoriaSlug=${c.slug}`} className="tarjeta-enlace flex flex-col items-center gap-2.5 px-2 py-4 text-center sm:flex-row sm:items-start sm:gap-4 sm:p-5 sm:text-left">
+            <span className="insignia-cat h-14 w-14">
               <Icono nombre={c.slug} className="h-6 w-6" />
             </span>
             <span>
@@ -84,9 +84,9 @@ export default async function HomePage() {
           <span className="boton !py-2">Publicar</span>
         </Link>
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
-          {([['/mapa', 'Buscar en el mapa', 'Negocios cerca de ti', MapaIcono], ['/mapa?categoria=oficios-y-hogar', 'Oficios', 'Gasfitero, electricista', Wrench], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays], ['/transporte', 'Combis', 'Cómo llegar', Bus]] as const).map(([href, titulo, texto, Dibujo]) => (
-            <Link key={href} href={href} className="tarjeta-enlace flex flex-col gap-3 p-4 shadow-lg md:flex-row md:items-center">
-              <span className="insignia h-11 w-11"><Dibujo className="h-5 w-5" aria-hidden="true" /></span>
+          {([['/mapa', 'Buscar en el mapa', 'Negocios cerca de ti', MapaIcono, 'turismo-y-hospitalidad'], ['/mapa?categoria=oficios-y-hogar', 'Oficios', 'Gasfitero, electricista', Wrench, 'oficios-y-hogar'], ['/agenda', 'Agenda', 'Fiestas y eventos', CalendarDays, 'gastronomia-y-bebidas'], ['/transporte', 'Combis', 'Cómo llegar', Bus, 'transporte-y-movilidad']] as const).map(([href, titulo, texto, Dibujo, color]) => (
+            <Link key={href} href={href} style={colorCategoria(color)} className="tarjeta-enlace flex flex-col gap-3 p-4 shadow-lg md:flex-row md:items-center">
+              <span className="insignia-cat h-11 w-11"><Dibujo className="h-5 w-5" aria-hidden="true" /></span>
               <span>
                 <span className="block text-sm font-semibold">{titulo}</span>
                 <span className="block text-xs text-neutral-500">{texto}</span>

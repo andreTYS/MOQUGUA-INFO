@@ -106,3 +106,28 @@ p.rotulo::before { content: ''; width: 1.5rem; height: 2px; border-radius: 2px; 
 
 /* La barra inferior no debe tapar lo que se enfoca o se desplaza a la vista. */
 @media (width < 64rem) { html { scroll-padding-bottom: 6rem; } }
+
+/* Un color vivo por categoría, igual en todos los temas: se reconoce de un vistazo. */
+:root {
+  --cat-oficios-y-hogar: #c8500c;
+  --cat-gastronomia-y-bebidas: #b0235c;
+  --cat-comercio-y-abastecimiento: #0d7c69;
+  --cat-turismo-y-hospitalidad: #1a66c2;
+  --cat-transporte-y-movilidad: #6d3fc4;
+  --cat-servicios-profesionales-y-salud: #c22f3b;
+}
+@utility insignia-cat {
+  @apply flex shrink-0 items-center justify-center rounded-2xl text-white;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--cat) 78%, #fff), var(--cat) 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 8px 16px -8px var(--cat);
+}
+@utility etiqueta-cat {
+  @apply inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-white;
+  background: var(--cat);
+}
+/* Banda de la ficha cuando el negocio todavía no tiene fotos. */
+@utility banda-cat {
+  background:
+    radial-gradient(60% 90% at 85% 10%, rgb(255 255 255 / 0.28), transparent 70%),
+    linear-gradient(135deg, color-mix(in srgb, var(--cat) 80%, #fff), var(--cat) 55%, color-mix(in srgb, var(--cat) 60%, #000));
+}

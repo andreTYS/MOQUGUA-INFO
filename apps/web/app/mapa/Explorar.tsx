@@ -6,7 +6,7 @@ import { ArrowLeft, BadgeCheck, LocateFixed, MessageCircle, Navigation, Phone, S
 import { CATEGORIAS_PRINCIPALES, TAXONOMIA_TERRITORIAL, estaAbierto, normalizar, subcategoriasDeBusqueda, type Horario } from '@moqugua/shared';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
 import { EstadoHorario } from '@/components/EstadoHorario';
-import { Icono } from '@/components/Icono';
+import { Icono, colorCategoria } from '@/components/Icono';
 import { MapaNumerado } from '@/components/MapaNumerado';
 import { RutaGoogle, type Posicion } from '@/components/RutaGoogle';
 
@@ -58,9 +58,8 @@ export function Explorar({ lugares, clave, inicial }: { lugares: Lugar[]; clave?
         (!texto || normalizar(`${l.nombre} ${nombreDe(l)} ${l.direccion ?? ''}`).includes(texto) || (!!l.subcategoria && subs.includes(l.subcategoria))),
     );
     // Con ubicación, primero lo más cercano; sin ella, primero lo verificado y con contacto.
-    return yo
-      ? lista.sort((a, b) => km(yo, a) - km(yo, b))
-      : lista.sort((a, b) => Number(!!b.sello) - Number(!!a.sello) || Number(!!b.whatsapp) - Number(!!a.whatsapp));
+    const peso = (l: Lugar) => (l.sello ? 8 : 0) + (l.whatsapp ? 4 : 0) + (l.telefono ? 2 : 0) + (l.distrito === 'moquegua' || l.distrito === 'ilo' ? 1 : 0);
+    return yo ? lista.sort((a, b) => km(yo, a) - km(yo, b)) : lista.sort((a, b) => peso(b) - peso(a));
   }, [lugares, q, categoria, distrito, abiertos, yo]);
 
   const visibles = useMemo(() => filtrados.slice(0, cuantos), [filtrados, cuantos]);
@@ -128,8 +127,8 @@ export function Explorar({ lugares, clave, inicial }: { lugares: Lugar[]; clave?
         <button type="button" onClick={ubicar} aria-pressed={!!yo} className={chip(!!yo)}><LocateFixed className="h-4 w-4" aria-hidden="true" /> Cerca de mí</button>
         <button type="button" onClick={() => setAbiertos(!abiertos)} aria-pressed={abiertos} className={chip(abiertos)}>Abierto ahora</button>
         {CATEGORIAS_PRINCIPALES.map((c) => (
-          <button key={c.slug} type="button" onClick={() => setCategoria(categoria === c.slug ? '' : c.slug)} aria-pressed={categoria === c.slug} className={chip(categoria === c.slug)}>
-            <Icono nombre={c.slug} className="h-4 w-4" /> {c.nombre.split(' ')[0]}
+          <button key={c.slug} type="button" style={categoria === c.slug ? { ...colorCategoria(c.slug), background: 'var(--cat)' } : colorCategoria(c.slug)} onClick={() => setCategoria(categoria === c.slug ? '' : c.slug)} aria-pressed={categoria === c.slug} className={chip(categoria === c.slug)}>
+            <span className={categoria === c.slug ? '' : 'text-(--cat)'}><Icono nombre={c.slug} className="h-4 w-4" /></span> {c.nombre.split(' ')[0]}
           </button>
         ))}
       </div>
@@ -149,9 +148,12 @@ export function Explorar({ lugares, clave, inicial }: { lugares: Lugar[]; clave?
                 {visibles.map((l, i) => (
                   <li key={l.id}>
                     <button type="button" onClick={() => elegir(l.id)} className="tarjeta-enlace flex w-full items-start gap-3 p-3 text-left">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-vino-700 text-xs font-bold text-white">{i + 1}</span>
+                      <span style={colorCategoria(l.categoria)} className="insignia-cat relative h-11 w-11">
+                        <Icono nombre={l.categoria} className="h-5 w-5" />
+                        <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-(--superficie) px-1 text-[11px] font-bold text-(--texto) shadow">{i + 1}</span>
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-1.5 font-semibold">{l.nombre}{l.sello && <BadgeCheck className="h-4 w-4 text-olivo-600" aria-label="Verificado" />}</span>
+                        <span className="flex flex-wrap items-center gap-1.5 font-semibold">{l.nombre}{l.sello && <BadgeCheck className="inline h-4 w-4 text-olivo-600" aria-label="Verificado" />}</span>
                         <span className="block text-xs text-neutral-500">{nombreDe(l)} · {DISTRITOS.find((d) => d.slug === l.distrito)?.nombre}{yo && ` · ${distancia(km(yo, l))}`}</span>
                         <EstadoHorario horario={l.horario} />
                       </span>

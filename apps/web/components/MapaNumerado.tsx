@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 
-export interface Pin { id: string; nombre: string; lat: number; lng: number }
+export interface Pin { id: string; nombre: string; lat: number; lng: number; categoria: string }
 
 type Estado = { L: typeof import('leaflet'); mapa: import('leaflet').Map; capa: import('leaflet').LayerGroup };
 
@@ -39,13 +39,10 @@ export function MapaNumerado({ pines, elegido, yo, alElegir }: { pines: Pin[]; e
     if (!estado) return;
     const { L, capa, mapa } = estado;
     capa.clearLayers();
-    const estilo = getComputedStyle(document.documentElement);
-    const color = estilo.getPropertyValue('--color-vino-700').trim() || '#6f1d37';
-    const resalte = estilo.getPropertyValue('--color-sol-500').trim() || '#c66a12';
     pines.forEach((p, i) => {
       const activo = p.id === elegido;
       const lado = activo ? 38 : 28;
-      const html = `<span style="display:flex;width:${lado}px;height:${lado}px;align-items:center;justify-content:center;border-radius:50%;background:${activo ? resalte : color};color:#fff;border:2px solid #fff;font:700 13px system-ui;box-shadow:0 2px 6px #0006">${i + 1}</span>`;
+      const html = `<span style="display:flex;width:${lado}px;height:${lado}px;align-items:center;justify-content:center;border-radius:50%;background:var(--cat-${p.categoria});color:#fff;border:${activo ? 4 : 2}px solid #fff;font:700 13px system-ui;box-shadow:0 2px 6px #0006">${i + 1}</span>`;
       L.marker([p.lat, p.lng], { icon: L.divIcon({ html, className: '', iconSize: [lado, lado] }), title: p.nombre, zIndexOffset: activo ? 1000 : 0 })
         .on('click', () => alElegir(p.id))
         .addTo(capa);
